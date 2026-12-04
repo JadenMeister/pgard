@@ -107,7 +107,7 @@ This section describes the rules actually used after the MVP. Where it differs f
 
 ### Issues
 
-- Every piece of work (feature, bug, limitation, docs, chore) starts as a GitHub issue. Do not open a PR without one.
+- Bug reports and feature requests start as a GitHub issue. Small fixes, docs changes and follow-ups may go straight to a PR; open an issue only for a real bug or feature.
 - A feature issue states its **goal**, its **scope** (what this issue does and does not do) and, where relevant, its **security and policy conditions**.
 - A bug issue body uses these sections in order: **Summary / Found in / Severity / Failure scenario / Expected / Fix / Verification**.
 - Labels:
@@ -125,7 +125,7 @@ This section describes the rules actually used after the MVP. Where it differs f
   - closed issues and merged PRs: **Done**
   - issues with an open PR or active work: **In Progress**
   - everything else: **Todo**
-- PR bodies say `Closes #N`, so the issue closes when the PR is merged.
+- When an issue exists, the PR body says `Closes #N`, so the issue closes when the PR is merged.
 
 ### Review and merge
 

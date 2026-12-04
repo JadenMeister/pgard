@@ -47,4 +47,4 @@ Recorded per case: status, matched rule ids, `partial` (any coverage area partia
 - A "hit" shows PGARD flagged the right place, not that the finding was the exact flaw; "loose" is a weaker signal.
 - Kotlin and the other tree-sitter languages (Java, Python, PHP) have fewer rules than JS/TS/Go, so lower recall there is expected.
 - Dependency findings are off (no advisory data is given), so only source and working-tree secret rules are measured.
-- No baseline is committed until a full run was done: see `RESULTS-REAL.md`.
+- The first baseline is committed in `RESULTS-REAL.md` (full run at main 733ed226 with `--fix-check`). It is a measurement, not a threshold.

@@ -6,7 +6,7 @@ By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md). To
 
 ## Start with an issue
 
-Every change starts as a GitHub issue, and a pull request should say `Closes #N`. For a bug, describe what happened, what you expected and how to reproduce it. For a feature, describe the goal and what is out of scope. Please check the [open issues](https://github.com/JadenMeister/pgard/issues) first. The full workflow (labels, review, merge) is in [`docs/PGARD_DEVELOPMENT_CONVENTIONS_EN.md`](docs/PGARD_DEVELOPMENT_CONVENTIONS_EN.md).
+Bug reports and feature requests start as a GitHub issue. Small fixes, documentation changes and follow-ups may go straight to a pull request. When an issue exists, the pull request should say `Closes #N`. For a bug, describe what happened, what you expected and how to reproduce it. For a feature, describe the goal and what is out of scope. Please check the [open issues](https://github.com/JadenMeister/pgard/issues) first. The full workflow (labels, review, merge) is in [`docs/PGARD_DEVELOPMENT_CONVENTIONS_EN.md`](docs/PGARD_DEVELOPMENT_CONVENTIONS_EN.md).
 
 ## Development setup
 
