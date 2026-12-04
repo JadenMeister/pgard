@@ -70,5 +70,5 @@ export function tally(results: { status: string; partial?: boolean }[]): {
 };
 export function renderMarkdown(
   results: MeasureResult[],
-  meta: { date: string; version: string; filter?: string },
+  meta: { date: string; version: string; filter?: string; commit?: string; fixCheck?: boolean },
 ): string;

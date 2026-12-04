@@ -22,7 +22,9 @@ npm run measure -- --id GHSA-xxxx-xxxx-xxxx
 npm run measure -- --jobs 4 --fix-check           # all cases, also scan the fixed commit
 ```
 
-Options: `--lang`, `--id` (repeatable), `--limit`, `--jobs` (default 2), `--fix-check`, `--out <dir>` (default `tests/measure/out/`, git-ignored; gets `results.json` and `RESULTS-REAL.md`), `--cache <dir>` (default `~/.cache/pgard-measure`, bare repos holding only the fetched commits), `--write-results` (write `tests/measure/RESULTS-REAL.md`; refused together with `--lang`, `--id` or `--limit`, so only a full run can replace the placeholder).
+Options: `--lang`, `--id` (repeatable), `--limit`, `--jobs` (default 2), `--fix-check`, `--out <dir>` (default `tests/measure/out/`, git-ignored; gets `results.json` and `RESULTS-REAL.md`), `--cache <dir>` (default `~/.cache/pgard-measure`, bare repos holding only the fetched commits), `--write-results` (write `tests/measure/RESULTS-REAL.md`; refused together with `--lang`, `--id` or `--limit`, so only a full run can replace the committed baseline).
+
+Only the 102 cases with a rule are fetched and scanned; the 11 `no-rule` cases are not.
 
 Each case: shallow-fetch only the vulnerable commit (and the fix commit with `--fix-check`), check it out into a temporary folder, and scan it with `runCodeOnlyScan` (same as `pgard scan --code-only`).
 
@@ -45,6 +47,6 @@ Recorded per case: status, matched rule ids, `partial` (any coverage area partia
 - CWE skew: the dataset is dominated by XSS, SQL injection and path traversal; small groups (n shown in every table) are noise, not rates.
 - Doubtful cases have approximate lines; the aggregate shows `all`, `non-doubtful` and `in-scope` separately.
 - A "hit" shows PGARD flagged the right place, not that the finding was the exact flaw; "loose" is a weaker signal.
-- Kotlin and the other tree-sitter languages (Java, Python, PHP) have fewer rules than JS/TS/Go, so lower recall there is expected.
+- What the first baseline shows: Java 5 of 14 and Kotlin 3 of 9 hit, but JavaScript 0 of 13 and Go 0 of 15. The cause of that difference has not been analysed yet.
 - Dependency findings are off (no advisory data is given), so only source and working-tree secret rules are measured.
-- No baseline is committed until a full run was done: see `RESULTS-REAL.md`.
+- The first baseline is committed in `RESULTS-REAL.md` (full run at main 733ed226 with `--fix-check`). It is a measurement, not a threshold.

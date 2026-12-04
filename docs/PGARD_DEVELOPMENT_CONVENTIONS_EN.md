@@ -107,7 +107,7 @@ This section describes the rules actually used after the MVP. Where it differs f
 
 ### Issues
 
-- Every piece of work (feature, bug, limitation, docs, chore) starts as a GitHub issue. Do not open a PR without one.
+- Bug reports and feature requests start as a GitHub issue. Small fixes, docs changes and follow-ups may go straight to a PR; open an issue only for a real bug or feature.
 - A feature issue states its **goal**, its **scope** (what this issue does and does not do) and, where relevant, its **security and policy conditions**.
 - A bug issue body uses these sections in order: **Summary / Found in / Severity / Failure scenario / Expected / Fix / Verification**.
 - Labels:
@@ -116,7 +116,7 @@ This section describes the rules actually used after the MVP. Where it differs f
   - one `priority:p1|p2|p3`
   - bug issues also get one `severity:blocker|major|minor|nit`, using the same scale as review findings below.
   - status labels only when needed: `status:deferred` for postponed work and `status:needs-decision` for work waiting on a decision.
-- Review findings that are not fixed in the PR become follow-up issues. Small ones may be grouped into one issue.
+- Review findings that are not fixed in the PR become an issue only if they are a real bug or feature; other follow-ups go into the PR or the next bundle.
 
 ### Board
 
@@ -125,14 +125,14 @@ This section describes the rules actually used after the MVP. Where it differs f
   - closed issues and merged PRs: **Done**
   - issues with an open PR or active work: **In Progress**
   - everything else: **Todo**
-- PR bodies say `Closes #N`, so the issue closes when the PR is merged.
+- When an issue exists, the PR body says `Closes #N`, so the issue closes when the PR is merged.
 
 ### Review and merge
 
 - Every PR is reviewed by an **independent reviewer** who is not the implementer. The reviewer checks the code, the issue and CI directly rather than the implementer's conclusions, and verifies with their own mutation experiments and real runs where useful.
 - Findings are classified by severity.
   - **blocker / major** block the merge. They are fixed in the same PR and checked again. Examples: bypassing a security or authorization gate, missing results or a false "safe", exposing secrets, wrong standards or licence statements, CI failures.
-  - **minor / nit** do not block the merge. Fold them into the same PR where practical; otherwise leave a follow-up issue.
+  - **minor / nit** do not block the merge. Fold them into the same PR where practical; otherwise carry them into the next bundle (an issue only for a real bug or feature).
 - main is protected. Changes reach main only through a PR, which must pass the required CI check `check`. A branch behind main is updated with the latest main first.
 - Merge with a merge commit (`gh pr merge --merge`). Squash and rebase merges are not used.
 - A change that relaxes the authorization policy is not merged without an explicit decision by the maintainer, whatever the review says.

@@ -250,7 +250,12 @@ async function worker() {
 }
 await Promise.all(Array.from({ length: Math.min(jobs, cases.length) }, worker));
 
+const commit = await run("git", ["rev-parse", "--short=8", "HEAD"], { cwd: here })
+  .then((r) => r.stdout.trim())
+  .catch(() => "unknown");
 const meta = {
+  commit,
+  fixCheck: Boolean(args["fix-check"]),
   date: new Date().toISOString().slice(0, 10),
   version: PGARD_VERSION,
   filter: [
