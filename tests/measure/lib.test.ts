@@ -143,7 +143,14 @@ describe("aggregation", () => {
   });
 
   it("renders per-language and per-family tables for all, non-doubtful and in-scope", () => {
-    const markdown = renderMarkdown(results, { date: "2026-01-01", version: "0.0.0", filter: "" });
+    const markdown = renderMarkdown(results, {
+      date: "2026-01-01",
+      version: "0.0.0",
+      filter: "",
+      commit: "abc12345",
+      fixCheck: true,
+    });
+    expect(markdown).toContain("- Source: commit abc12345, --fix-check on");
     expect(markdown).toContain("## all (n=6)");
     expect(markdown).toContain("## non-doubtful (n=5)");
     expect(markdown).toContain("## in-scope (n=5)");

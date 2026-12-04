@@ -116,7 +116,7 @@ Verified: policy denial cases and CLI error mapping.
   - `priority:p1|p2|p3` 하나
   - 버그 이슈에는 `severity:blocker|major|minor|nit` 중 하나를 더한다(아래 리뷰 심각도와 같은 기준).
   - 상태 라벨은 필요할 때만 쓴다: 미룬 작업은 `status:deferred`, 결정이 필요한 작업은 `status:needs-decision`.
-- 리뷰에서 나온 문제 중 해당 PR에서 고치지 않는 것은 후속 이슈로 만든다. 작은 문제는 한 이슈로 묶을 수 있다.
+- 리뷰에서 나온 문제 중 해당 PR에서 고치지 않는 것은 실제 버그나 기능일 때만 이슈로 만든다. 나머지 후속 작업은 같은 PR이나 다음 묶음에 넣는다.
 
 ### 보드
 
@@ -132,7 +132,7 @@ Verified: policy denial cases and CLI error mapping.
 - 모든 PR은 구현자와 다른 **독립 리뷰어**가 검토한다. 리뷰어는 구현자의 결론이 아니라 코드·이슈·CI를 직접 확인하고, 필요하면 자체 변이(mutation) 실험과 실제 실행으로 검증한다.
 - 리뷰 결과는 심각도로 분류한다.
   - **blocker / major**: 병합을 막는다. 같은 PR에서 고친 뒤 다시 확인한다. 보안·권한 게이트 우회, 결과 누락이나 거짓 "안전" 표시, 비밀정보 노출, 잘못된 기준·라이선스 표기, CI 실패가 여기에 해당한다.
-  - **minor / nit**: 병합을 막지 않는다. 가능하면 같은 PR에 반영하고, 아니면 후속 이슈로 남긴다.
+  - **minor / nit**: 병합을 막지 않는다. 가능하면 같은 PR에 반영하고, 아니면 다음 묶음으로 넘긴다(이슈는 실제 버그나 기능일 때만).
 - main은 보호 브랜치다. main에는 PR로만 반영하며, PR은 필수 CI 검사 `check`를 통과해야 한다. PR 브랜치가 main보다 뒤처지면 먼저 최신 main을 반영한다.
 - 병합은 merge commit(`gh pr merge --merge`)으로 한다. squash·rebase 병합은 쓰지 않는다.
 - 권한 정책을 완화하는 변경은 리뷰 결과와 관계없이 메인테이너의 명시적 결정 없이는 병합하지 않는다.

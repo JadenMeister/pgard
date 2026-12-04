@@ -203,6 +203,7 @@ export function renderMarkdown(results, meta) {
     "There are no pass thresholds. `n` is shown everywhere: small groups are noise, not a rate.",
     "",
     `- Run: ${meta.date}, PGARD ${meta.version}, ${results.length} case(s)${meta.filter ? `, filter: ${meta.filter}` : ""}`,
+    `- Source: commit ${meta.commit ?? "unknown"}, --fix-check ${meta.fixCheck ? "on" : "off"}`,
     "- hit: a same-family finding within +-5 lines of an expected range. hit+loose: also a same-family finding in the expected file only.",
     "- Recall is over `with rule` (n minus no-rule). no-rule: PGARD has no rule for the CWE, so it is not a miss.",
     "- not-tested: nothing found and a relevant area was not tested; partial scans: any partial or not-tested area (a separate count, a hit can be in a partial scan).",
