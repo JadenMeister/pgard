@@ -96,10 +96,24 @@ PGARD가 따르는 규칙입니다. 항목마다 정책의 내용을 설명하�
 
 ## 요구 사항
 
-- Node.js 22.23.4, 24.22.1, 26.12.1 이상(같은 버전 라인의 더 새로운 패치 포함). [2026년 10월 21일 Node.js 보안 릴리스](https://nodejs.org/en/blog/vulnerability/october-2026-security-releases)에서 고친 취약점이 반영된 버전입니다. 원격 코드 실행으로 이어질 수 있는 Brotli 디코더 범위 밖 쓰기(CVE-2026-111497)와 TLS 호스트 이름 검증 우회가 여기에 포함됩니다. PGARD는 `fetch`와 TLS로 GitHub API를 호출하므로 이전 버전은 지원하지 않으며, `pgard doctor`의 Node.js 검사도 실패합니다. 지원하지 않는 버전에서는 `pgard` 자체가 현재 버전, 지원 버전, 업데이트 방법을 알리는 짧은 메시지(CLI와 같은 언어 규칙으로 영어 또는 한국어)를 출력하고 종료 코드 2로 끝납니다. `npm install`은 `EBADENGINE` 경고만 보여 줍니다. Node.js 20 이하와 홀수 버전 라인은 수정이 제공되지 않습니다. 버전은 `node --version`으로 확인하세요.
+- Node.js 22.23.4, 24.22.1, 26.12.1 이상(같은 버전 라인의 더 새로운 패치 포함).
+  <details>
+  <summary>나머지 보기</summary>
+
+  [2026년 10월 21일 Node.js 보안 릴리스](https://nodejs.org/en/blog/vulnerability/october-2026-security-releases)에서 고친 취약점이 반영된 버전입니다. 원격 코드 실행으로 이어질 수 있는 Brotli 디코더 범위 밖 쓰기(CVE-2026-111497)와 TLS 호스트 이름 검증 우회가 여기에 포함됩니다. PGARD는 `fetch`와 TLS로 GitHub API를 호출하므로 이전 버전은 지원하지 않으며, `pgard doctor`의 Node.js 검사도 실패합니다. 지원하지 않는 버전에서는 `pgard` 자체가 현재 버전, 지원 버전, 업데이트 방법을 알리는 짧은 메시지(CLI와 같은 언어 규칙으로 영어 또는 한국어)를 출력하고 종료 코드 2로 끝납니다. `npm install`은 `EBADENGINE` 경고만 보여 줍니다. Node.js 20 이하와 홀수 버전 라인은 수정이 제공되지 않습니다. 버전은 `node --version`으로 확인하세요.
+
+  </details>
+
 - Git
 - macOS, Linux 또는 Windows. CI가 세 운영체제 모두에서 전체 테스트를 실행합니다. 로컬 포트 탐지는 macOS에서 `lsof`(실패하면 `netstat`으로 대체), Linux에서 `/proc/net/tcp*`, Windows에서 `%SystemRoot%\System32\netstat.exe`를 사용합니다. 포트는 언제든 직접 입력할 수 있습니다.
-- Windows 참고: `pgard web`은 `%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe`로 폴더 선택 창을 엽니다(고정된 스크립트이며 안내 문구는 환경 변수로 전달). PowerShell이 없거나 막혀 있으면 페이지가 "폴더 선택 창 없음"을 알리고 경로를 붙여 넣으면 됩니다. Node에는 Windows의 소유자·모드 비트가 없으므로 경로의 모양을 검사합니다. 일반 로컬 드라이브 경로(`C:\Users\you\code\app`)만 받고, 네트워크 공유(`\\server\share`), 장치 경로(`\\?\`, `\\.\`), 드라이브 상대 경로(`C:app`), 대체 데이터 스트림(`app:stream`), 마침표나 공백으로 끝나는 이름, 예약 이름(`NUL`, `COM1`)은 거부합니다. 드라이브 루트, 최상위 폴더, 프로필 폴더와 그 상위 폴더, Windows와 Program Files 폴더는 너무 넓어서 거부하고, 경로는 대소문자를 구분하지 않고 비교하며, 정션과 링크는 검사 전에 실제 경로로 풀어서 확인합니다(공유나 거부된 폴더로 향하는 링크는 거부). macOS와 Linux의 소유자·권한 검사에 해당하는 것은 여기에 없으므로, Windows에서는 프로젝트를 사용자 프로필(`C:\Users\you\...`) 아래에 두세요. 그 밖의 폴더(`C:\something`, 다른 드라이브)는 기본적으로 PC의 모든 사용자가 쓸 수 있는 경우가 많고 PGARD는 이를 구별하지 못합니다. 네트워크 공유와 장치 경로는 지원하지 않으니 프로젝트를 로컬 드라이브로 복사하세요. 로그인은 Windows 자격 증명 관리자에 보관되고, 브라우저는 `explorer.exe`로 열립니다. Windows에는 `0600` 같은 권한 모드가 없어 보고서를 그 모드로 만들 수 없습니다. 보고서는 선택한 폴더의 기본 권한을 따르므로 본인만 읽을 수 있는 폴더를 고르세요. 터미널 출력: `NO_COLOR`는 색상만 끕니다. `TERM=dumb`는 색상을 끄고, Windows가 아닌 시스템에서는 텍스트도 ASCII로 바꿉니다. Windows에서는 호스트가 Windows Terminal, VS Code 또는 비슷한 터미널이 아니면 텍스트가 ASCII이고, 색상은 호스트와 관계없이 켜진 상태로 유지됩니다.
+- Windows 참고: `pgard web`은 `%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe`로 폴더 선택 창을 엽니다(고정된 스크립트이며 안내 문구는 환경 변수로 전달).
+  <details>
+  <summary>나머지 보기</summary>
+
+  PowerShell이 없거나 막혀 있으면 페이지가 "폴더 선택 창 없음"을 알리고 경로를 붙여 넣으면 됩니다. Node에는 Windows의 소유자·모드 비트가 없으므로 경로의 모양을 검사합니다. 일반 로컬 드라이브 경로(`C:\Users\you\code\app`)만 받고, 네트워크 공유(`\\server\share`), 장치 경로(`\\?\`, `\\.\`), 드라이브 상대 경로(`C:app`), 대체 데이터 스트림(`app:stream`), 마침표나 공백으로 끝나는 이름, 예약 이름(`NUL`, `COM1`)은 거부합니다. 드라이브 루트, 최상위 폴더, 프로필 폴더와 그 상위 폴더, Windows와 Program Files 폴더는 너무 넓어서 거부하고, 경로는 대소문자를 구분하지 않고 비교하며, 정션과 링크는 검사 전에 실제 경로로 풀어서 확인합니다(공유나 거부된 폴더로 향하는 링크는 거부). macOS와 Linux의 소유자·권한 검사에 해당하는 것은 여기에 없으므로, Windows에서는 프로젝트를 사용자 프로필(`C:\Users\you\...`) 아래에 두세요. 그 밖의 폴더(`C:\something`, 다른 드라이브)는 기본적으로 PC의 모든 사용자가 쓸 수 있는 경우가 많고 PGARD는 이를 구별하지 못합니다. 네트워크 공유와 장치 경로는 지원하지 않으니 프로젝트를 로컬 드라이브로 복사하세요. 로그인은 Windows 자격 증명 관리자에 보관되고, 브라우저는 `explorer.exe`로 열립니다. Windows에는 `0600` 같은 권한 모드가 없어 보고서를 그 모드로 만들 수 없습니다. 보고서는 선택한 폴더의 기본 권한을 따르므로 본인만 읽을 수 있는 폴더를 고르세요. 터미널 출력: `NO_COLOR`는 색상만 끕니다. `TERM=dumb`는 색상을 끄고, Windows가 아닌 시스템에서는 텍스트도 ASCII로 바꿉니다. Windows에서는 호스트가 Windows Terminal, VS Code 또는 비슷한 터미널이 아니면 텍스트가 ASCII이고, 색상은 호스트와 관계없이 켜진 상태로 유지됩니다.
+
+  </details>
+
 - GitHub 계정([GitHub App과 로그인](#github-app과-로그인) 참고)
 - 언어: 영어 또는 한국어이며 자동으로 정해집니다. `--lang en|ko`가 가장 먼저이고, 다음은 `PGARD_LANG`, 그다음은 시스템 언어(`LC_ALL`, `LC_MESSAGES`, `LANG`, Windows는 OS 언어)입니다. 한국어 로캘일 때만 한국어가 나오고 그 밖에는 모두 영어입니다. 한국어 시스템에서 영어로 쓰려면 `PGARD_LANG=en`을 설정하세요.
 
@@ -338,6 +352,9 @@ authorization and continues the scan.
 
 ### 옵션
 
+<details>
+<summary>옵션 보기</summary>
+
 - `--port N`(`scan web`, `scan all` 전용): 로컬 서비스 포트, 1~65535 정수. 지정해도 서비스 확인은 필요합니다.
 - `--code-only`(`scan`과 `scan code` 전용): 권한 확인을 건너뛰고 코드 전용 검사를 실행합니다(로그인·네트워크·저장 없음). `pgard scan --code-only`는 `pgard scan code --code-only`와 같습니다. 다른 범위는 언제나 권한 확인이 필요하므로 이 옵션을 거부합니다(종료 코드 2). `--require-authorization`은 없어졌습니다. 이제 권한 확인이 먼저인 것이 기본입니다.
 - `--target-port N`(`dashboard` 전용): 검사할 로컬 서비스를 미리 선택합니다. 브라우저에서 다시 확인합니다. 대시보드 자체는 별도의 빈 포트에서 실행됩니다.
@@ -357,7 +374,12 @@ authorization and continues the scan.
 
 알 수 없는 명령·옵션, 잘못된 값과 조합은 Git·GitHub·네트워크 작업 전에 거부됩니다. 알 수 없는 검사 종류(예: `dependencies`)는 종료 코드 2로 끝나며 올바른 값 `code`, `history`, `web`, `all`을 알려 줍니다.
 
+</details>
+
 ### 코드 전용 검사(`--code-only`)
+
+<details>
+<summary>코드 전용 스캔 상세 보기</summary>
 
 **권한 확인이 먼저.** `pgard scan`과 `pgard scan code`는 이전처럼 먼저 권한을 확인합니다. 확인이 실패하고(승인 없음, 확인을 실행하지 못함, GitHub 원격 없음, Git 저장소 아님) 표준 입력과 출력이 모두 터미널이면 이렇게 묻습니다.
 
@@ -376,7 +398,12 @@ N(기본값, Enter도 같음)은 평소의 승인 안내와 함께 종료 코드
 - **종료 코드.** 코드 검사 범위가 완료되면 0(발견 항목이 있을 수 있음), partial이면 4, 사용법 오류는 2입니다. 3은 나오지 않습니다. 아무 확인도 하지 않으므로 막을 것이 없습니다.
 - **엄격한 범위.** `scan history`, `scan web`, `scan all`은 그대로입니다. 게이트가 먼저 실행되고 막히면 종료 코드 3이며, "`pgard scan code --code-only`는 승인 없이 현재 파일을 검사합니다." 안내가 붙습니다. `pgard project verify`도 막히면 같은 안내를 덧붙이고, `pgard doctor`는 이를 `[info]` 줄로 보여 줍니다.
 
+</details>
+
 ### 커밋 전 검사(`pgard precommit`)
+
+<details>
+<summary>pre-commit 검사 상세 보기</summary>
 
 `pgard precommit`은 **다음 커밋에 스테이징된 변경**에서 비밀정보와 위험한 패턴을 찾습니다. Git 훅으로 돌릴 수 있을 만큼 빠릅니다. `pgard precommit install`은 훅을 쓰고, `pgard precommit uninstall`은 훅을 지우며, `pgard precommit snippet`은 pre-commit 프레임워크나 husky에 넣을 줄을 출력합니다.
 
@@ -390,7 +417,12 @@ N(기본값, Enter도 같음)은 평소의 승인 안내와 함께 종료 코드
 - **설치 안전.** `install`은 스캔과 같은 저장소 구조 검사를 거친 뒤, 이 저장소 자신의 훅 디렉터리(`<git dir>/hooks`, 연결된 worktree가 공유)에만 씁니다. `core.hooksPath`가 기본 훅 디렉터리가 아닌 곳으로 설정되어 있으면 거부합니다(저장소 밖이면 안전하지 않아서, 안이면 훅 관리 도구가 소유한 디렉터리에는 쓰지 않으므로 `snippet`을 사용하세요). 훅 디렉터리가 `.git` 밖으로 향하는 심볼릭 링크일 때도 거부합니다. 훅은 모드 0755로 배타적으로 만들고, PGARD가 만들지 않은 훅은 터미널에서 확인해 주지 않으면 덮어쓰지 않으며(기존 훅은 `pre-commit.pgard-backup`으로 보관), 터미널이 필요한 경우는 이것뿐이며, 터미널 없이는 이 경우를 거부합니다(종료 코드 2). 훅이 없거나 PGARD가 만든 훅이 이미 있으면 터미널 없이도 설치됩니다. `install`과 `uninstall`은 실패하면(쓰기나 이름 바꾸기 실패, 빈 백업 이름 없음, 질문 중 훅이 바뀜) 종료 코드 4로, Git 저장소 밖(Git이 `core.worktree`로 작업 트리를 옮긴 저장소 포함)에서는 3으로 끝납니다. `uninstall`은 PGARD가 쓴 스크립트와 정확히 같은 훅만 지우고, 수정된 파일, 다른 도구의 훅, 심볼릭 링크는 그대로 둡니다. 훅은 안전하게 실패합니다. `PATH`에 `pgard`가 없으면 커밋을 막고 이유를 알립니다. 한 번만 건너뛰려면 `git commit --no-verify`를 쓰세요. PGARD는 이 저장소의 Git 설정만 읽으므로 전역 `core.hooksPath`는 보지 못합니다. 훅이 실행되지 않으면 `git config --get core.hooksPath`로 확인하세요.
 - **병합 커밋.** Git은 일반 커밋과 충돌을 해결해 마무리하는 병합에는 `pre-commit`을 실행하지만, **충돌 없는 병합 커밋은 대신 `pre-merge-commit`을 실행하며** `install`은 이 훅을 쓰지 않습니다. 병합 결과도 검사하려면 같은 `pgard precommit` 줄을 `.git/hooks/pre-merge-commit`에 넣으세요(`pgard precommit snippet`이 출력합니다). 병합은 HEAD("ours")와 비교하므로 다른 브랜치가 가져오는 모든 내용이 추가된 것으로 취급됩니다. 변경 파일 500개 제한을 넘을 수 있고(검사하지 못한 것으로 보고하므로 block 모드에서는 차단됩니다. 한 번만 `git commit --no-verify`를 쓰거나 `"whenNotScanned": "warn"`을 설정하세요) 그 브랜치에서 온 발견 항목이 보고될 수 있습니다.
 
+</details>
+
 ### 종료 코드
+
+<details>
+<summary>종료 코드 보기</summary>
 
 | 코드 | 의미                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -414,6 +446,8 @@ N(기본값, Enter도 같음)은 평소의 승인 안내와 함께 종료 코드
 | 5    | 내부 오류.                                                                                                                         | 내부 오류.                                                                    |
 | 130  | 취소.                                                                                                                              |                                                                               |
 
+</details>
+
 ### 대화형 키
 
 방향키(또는 `j`/`k`)로 이동, Enter로 선택, Esc로 이전 단계, `?`로 도움말을 봅니다. Ctrl+C는 `Cancel and exit? [y/N]`을 묻습니다. 검사나 GitHub 로그인이 진행 중일 때는 5초 안에 Ctrl+C를 두 번 누르면 취소됩니다(종료 코드 130).
@@ -426,7 +460,13 @@ PGARD는 사용자에게 검사 권한이 있다는 근거가 있을 때만 저�
 2. **GitHub 신원.** device flow로 GitHub에 로그인하거나, OS 키체인에 저장된 로그인을 다시 사용합니다(아래 참고). 다시 쓰는 것은 로그인뿐이며, 3~5번 확인은 매번 GitHub에서 다시 실행합니다.
 3. **Owner 승인.** **개인 계정** 소유 저장소는 PGARD GitHub App이 그 계정에 설치되어 있고, 그 설치에 이 저장소가 포함되어야 합니다. 개인 계정에 App을 설치할 수 있는 사람은 그 계정의 owner뿐입니다. **조직** 소유 저장소는 [조직 저장소](#조직-저장소)를 참고하세요.
 4. **현재 접근 권한.** GitHub가 사용자에게 현재 저장소 읽기 이상의 권한이 있다고 응답해야 합니다.
-5. **기여.** 사용자가 **검증된 owner**이면 본인의 기여를 증명하지 않아도 되지만, 로컬 이력이 저장소의 기본 브랜치와 커밋을 하나 이상 공유해야 합니다. 개인 저장소에서는 사용자의 GitHub 계정 id가 저장소 owner 계정 id와 같아야 합니다(둘 다 remote 문자열이 아니라 GitHub API에서 읽음). 이때 이유는 "`<user>` owns `<owner>/<repo>` (verified by GitHub account id); a separate contribution is not required."입니다. 조직 저장소에서는 사용자가 조직의 활성 owner여야 하며, 같은 실행에서 owner 승인이 얻은 멤버십 근거를 그대로 사용합니다(다시 조회하지 않음). 이때 이유는 "`<user>` is an owner of the organization "`<org>`"; a separate contribution is not required."입니다. 두 경우 모두 `HEAD`의 조상 커밋(최신순, 같은 최대 30개 로컬 커밋) 중 하나 이상이 GitHub의 기본 브랜치 이력에 있어야 하며, 기여와 같은 방식으로 확인합니다. 이것으로 디스크의 코드를 저장소와 연결하므로, `origin`을 본인이 소유한 다른 저장소로 바꿔도 관계없는 코드를 검사할 수 없습니다. 통과하면 이유 끝에 "Local HEAD is linked to `<owner>/<repo>` by commit `<sha>`."가 붙습니다. `HEAD`의 더 오래된 커밋이 기본 브랜치에 있으면 push하지 않은 로컬 커밋이 있어도 괜찮습니다. 연결되는 커밋이 없으면(GitHub의 저장소가 비어 있는 경우 포함) 기여는 "None of the last `<N>` local commits is on `<owner>/<repo>`'s default branch "`<branch>`"; the local code can't be tied to this repository. Push or pull so local history shares a commit with the default branch." 이유로 실패합니다. 이 확인 중 GitHub API 오류가 나면 기여는 `unverifiable`입니다. 이 예외는 같은 실행에서 owner 승인이 통과했을 때만 적용됩니다. 오류, 불일치, 알 수 없는 상태가 하나라도 있으면 예외는 없고 아래의 일반 규칙을 적용합니다. owner 승인과 현재 접근 권한을 대신하지 않으며, 두 확인은 각자 통과해야 합니다. 그 밖의 사용자는 기여가 기본 브랜치 이력에 있어야 합니다. GitHub가 기본 브랜치에 있다고 보여 주는 커밋이어야 하고, 사용자가 작성해 기본 브랜치에 merge된 pull request에 속하거나, GitHub가 서명을 검증하고 committer를 사용자로 인정한 커밋이어야 합니다. 작성자 이름·이메일, co-author trailer, merge되지 않은 pull request, 다른 브랜치나 fork에 merge된 pull request, 서명 없는 직접 push, 로컬에만 있는 커밋은 근거로 인정하지 않습니다. PGARD는 로컬 커밋(`HEAD`의 조상)을 최대 30개까지 살펴봅니다. 그중 조건을 충족하는 커밋이 없고 로컬 커밋이 더 있으면 기여는 `unverifiable`입니다. 기여가 통과하지 못하면 이유 끝에 자격을 얻는 방법을 덧붙입니다: "To qualify, get a pull request merged into "`<default branch>`", or sign your commits (GitHub shows them as Verified) and push them to "`<default branch>`"."
+5. **기여.** 사용자가 **검증된 owner**이면 본인의 기여를 증명하지 않아도 되지만, 로컬 이력이 저장소의 기본 브랜치와 커밋을 하나 이상 공유해야 합니다.
+   <details>
+   <summary>나머지 보기</summary>
+
+   개인 저장소에서는 사용자의 GitHub 계정 id가 저장소 owner 계정 id와 같아야 합니다(둘 다 remote 문자열이 아니라 GitHub API에서 읽음). 이때 이유는 "`<user>` owns `<owner>/<repo>` (verified by GitHub account id); a separate contribution is not required."입니다. 조직 저장소에서는 사용자가 조직의 활성 owner여야 하며, 같은 실행에서 owner 승인이 얻은 멤버십 근거를 그대로 사용합니다(다시 조회하지 않음). 이때 이유는 "`<user>` is an owner of the organization "`<org>`"; a separate contribution is not required."입니다. 두 경우 모두 `HEAD`의 조상 커밋(최신순, 같은 최대 30개 로컬 커밋) 중 하나 이상이 GitHub의 기본 브랜치 이력에 있어야 하며, 기여와 같은 방식으로 확인합니다. 이것으로 디스크의 코드를 저장소와 연결하므로, `origin`을 본인이 소유한 다른 저장소로 바꿔도 관계없는 코드를 검사할 수 없습니다. 통과하면 이유 끝에 "Local HEAD is linked to `<owner>/<repo>` by commit `<sha>`."가 붙습니다. `HEAD`의 더 오래된 커밋이 기본 브랜치에 있으면 push하지 않은 로컬 커밋이 있어도 괜찮습니다. 연결되는 커밋이 없으면(GitHub의 저장소가 비어 있는 경우 포함) 기여는 "None of the last `<N>` local commits is on `<owner>/<repo>`'s default branch "`<branch>`"; the local code can't be tied to this repository. Push or pull so local history shares a commit with the default branch." 이유로 실패합니다. 이 확인 중 GitHub API 오류가 나면 기여는 `unverifiable`입니다. 이 예외는 같은 실행에서 owner 승인이 통과했을 때만 적용됩니다. 오류, 불일치, 알 수 없는 상태가 하나라도 있으면 예외는 없고 아래의 일반 규칙을 적용합니다. owner 승인과 현재 접근 권한을 대신하지 않으며, 두 확인은 각자 통과해야 합니다. 그 밖의 사용자는 기여가 기본 브랜치 이력에 있어야 합니다. GitHub가 기본 브랜치에 있다고 보여 주는 커밋이어야 하고, 사용자가 작성해 기본 브랜치에 merge된 pull request에 속하거나, GitHub가 서명을 검증하고 committer를 사용자로 인정한 커밋이어야 합니다. 작성자 이름·이메일, co-author trailer, merge되지 않은 pull request, 다른 브랜치나 fork에 merge된 pull request, 서명 없는 직접 push, 로컬에만 있는 커밋은 근거로 인정하지 않습니다. PGARD는 로컬 커밋(`HEAD`의 조상)을 최대 30개까지 살펴봅니다. 그중 조건을 충족하는 커밋이 없고 로컬 커밋이 더 있으면 기여는 `unverifiable`입니다. 기여가 통과하지 못하면 이유 끝에 자격을 얻는 방법을 덧붙입니다: "To qualify, get a pull request merged into "`<default branch>`", or sign your commits (GitHub shows them as Verified) and push them to "`<default branch>`"."
+
+   </details>
 
 이 확인들은 지정한 GitHub 저장소와, 로컬 이력의 커밋 하나가 그곳에 알려져 있다는 점만 확인합니다. 작업 트리가 GitHub의 내용과 일치하는지는 증명하지 않습니다. 저장소 설정이 remote URL을 다시 쓰거나(`url.*.insteadOf`), `objects/info/alternates` 같은 `.git` 메타데이터가 심볼릭 링크, 특수 파일, 지나치게 큰 파일 또는 읽을 수 없는 파일이면 저장소 확인도 차단하며 이유에 해결 방법을 안내합니다.
 
@@ -495,7 +535,14 @@ This result is not stored. Every scan checks again.
 - 기다리는 동안의 재확인은 기존 로그인(메모리 또는 OS 키체인)만 사용하며 새 device 로그인을 시작하지 않습니다. 로그인이 사라졌거나 GitHub가 rate limit 또는 오류로 응답하면 PGARD는 `Owner approval could not be confirmed. Running the full authorization again...`을 출력하고 기다림을 멈춘 뒤 전체 확인을 실행하며, 필요하면 이 확인에서 평소처럼 로그인합니다.
 - App이 조직에 설치되기 전에는 GitHub가 보통 App에 본인의 멤버십을 보여 주지 않습니다(403/404). 이때도 PGARD는 안내를 진행하고 `If you are an owner of <org>, install the App on the install page; otherwise ask an owner to install it there: <link>`를 출력합니다. 안내는 어떤 항목도 통과시키지 않으므로 안전합니다. 설치는 조직의 실제 owner만 완료할 수 있고, 설치가 확인되면 활성 owner 멤버십 확인을 포함한 전체 확인을 처음부터 다시 실행합니다.
 - GitHub가 본인이 승인할 수 없다고 보여 주면(owner가 아니거나 대기 중인 조직 멤버십, 다른 사람의 개인 저장소 협업자) PGARD는 기다리거나 아무것도 열지 않습니다. 사유와 함께 `Ask an owner of <account> to install the PGARD GitHub App: <link>`를 출력합니다. 링크에는 GitHub의 숫자 id만 들어 있어 공유해도 안전합니다.
-- **App 설치에 포함되지 않은 비공개 저장소.** PGARD GitHub App의 로그인 토큰은 App 설치에 포함된 비공개 저장소만 볼 수 있습니다. 그 밖의 비공개 저장소는 GitHub가 404로 응답하므로 현재 접근 권한은 "GitHub returned no access to github.com/<owner>/<repo>. For a private repository this usually means the PGARD GitHub App is not installed for it, or your account has no access." 이유로 `failed`로 유지됩니다. PGARD는 둘 중 어느 경우인지(또는 저장소가 아예 없는지) 알 수 없으므로 아무것도 통과시키지 않습니다. 그런 다음 owner의 계정 id(`GET /users/<owner>`, 공개 API)와 본인의 App 설치 목록을 조회해 두 페이지 중 하나를 안내합니다. owner 계정에 App이 **이미 설치되어 있으면**(보통 일부 저장소만 선택) 그 설치의 설정 페이지(`https://github.com/settings/installations/<id>` 또는 `https://github.com/organizations/<org>/settings/installations/<id>`)를 열고, **Repository access → Only select repositories**에서 저장소를 추가한 뒤 **Save**를 누르라고 안내합니다. App을 다시 설치하는 것이 아닙니다. **설치되어 있지 않으면** 저장소 id를 알 수 없으므로 owner 계정만 미리 선택된 설치 페이지를 안내합니다. 이 페이지는 **All repositories**가 미리 선택되어 있으므로, PGARD를 이 저장소로 한정하려면 **Only select repositories**를 고르고 저장소를 선택하세요. 어느 쪽이든 이후 PGARD는 기다렸다가 다섯 항목 전체를 처음부터 다시 확인합니다. 조회나 설치 목록 조회에 실패하면 이유만 보여 주며 페이지를 추측하지 않습니다. 조직은 변경 전에 본인의 역할을 확인할 수 없으므로 멤버십을 읽을 수 없을 때와 같은 방식으로 안내하고, 다른 사람의 개인 계정이면 owner에게 요청하라고 안내합니다. 그 뒤에는 전체 확인이 결정합니다.
+- **App 설치에 포함되지 않은 비공개 저장소.** PGARD GitHub App의 로그인 토큰은 App 설치에 포함된 비공개 저장소만 볼 수 있습니다.
+  <details>
+  <summary>나머지 보기</summary>
+
+  그 밖의 비공개 저장소는 GitHub가 404로 응답하므로 현재 접근 권한은 "GitHub returned no access to github.com/<owner>/<repo>. For a private repository this usually means the PGARD GitHub App is not installed for it, or your account has no access." 이유로 `failed`로 유지됩니다. PGARD는 둘 중 어느 경우인지(또는 저장소가 아예 없는지) 알 수 없으므로 아무것도 통과시키지 않습니다. 그런 다음 owner의 계정 id(`GET /users/<owner>`, 공개 API)와 본인의 App 설치 목록을 조회해 두 페이지 중 하나를 안내합니다. owner 계정에 App이 **이미 설치되어 있으면**(보통 일부 저장소만 선택) 그 설치의 설정 페이지(`https://github.com/settings/installations/<id>` 또는 `https://github.com/organizations/<org>/settings/installations/<id>`)를 열고, **Repository access → Only select repositories**에서 저장소를 추가한 뒤 **Save**를 누르라고 안내합니다. App을 다시 설치하는 것이 아닙니다. **설치되어 있지 않으면** 저장소 id를 알 수 없으므로 owner 계정만 미리 선택된 설치 페이지를 안내합니다. 이 페이지는 **All repositories**가 미리 선택되어 있으므로, PGARD를 이 저장소로 한정하려면 **Only select repositories**를 고르고 저장소를 선택하세요. 어느 쪽이든 이후 PGARD는 기다렸다가 다섯 항목 전체를 처음부터 다시 확인합니다. 조회나 설치 목록 조회에 실패하면 이유만 보여 주며 페이지를 추측하지 않습니다. 조직은 변경 전에 본인의 역할을 확인할 수 없으므로 멤버십을 읽을 수 없을 때와 같은 방식으로 안내하고, 다른 사람의 개인 계정이면 owner에게 요청하라고 안내합니다. 그 뒤에는 전체 확인이 결정합니다.
+
+  </details>
+
 - 다른 항목도 실패했다면 App 설치만으로는 부족하므로 설치 링크를 보여 주지 않습니다.
 - `PGARD_GITHUB_APP_SLUG` 없이 `PGARD_GITHUB_APP_CLIENT_ID`만 설정하면 어느 App 페이지를 열지 알 수 없으므로, 사유는 그대로 두고 `Set PGARD_GITHUB_APP_SLUG to enable the guided install.`을 덧붙입니다. 링크는 `github.com` 링크만 보여 주고 엽니다.
 
@@ -633,43 +680,116 @@ Java와 Kotlin은 일곱 범주를 다룹니다: **SQL 인젝션**(`PG-SQL-005`)
 - 싱크: JDBC(`Statement.executeQuery/execute/executeUpdate/addBatch`, `Connection.prepareStatement/prepareCall`), Spring `JdbcTemplate`과 `NamedParameterJdbcTemplate`(`query`, `queryForObject`, `queryForList`, `update`, `execute` 등), JPA와 Hibernate(`createQuery`, `createNativeQuery`, `createSQLQuery`), 메서드 인자를 읽는 SpEL `#{...}`이 든 Spring Data `@Query`, MyBatis 매퍼 XML(`<select>`, `<insert>`, `<update>`, `<delete>`)과 `@Select`, `@Insert`, `@Update`, `@Delete` 애너테이션의 `${...}`. `#{...}`, `?`, `:name`, `setParameter`는 값을 바인딩하므로 보고하지 않습니다.
 - 요청 입력: Spring 핸들러 매개변수(`@RequestParam`, `@PathVariable`, `@RequestBody`, `@RequestHeader`, `@CookieValue`, `@ModelAttribute`, 매핑된 핸들러의 애너테이션 없는 매개변수), `HttpServletRequest.getParameter/getHeader/getQueryString/getCookies`, Ktor의 `call.parameters`, `call.receive`, `call.request.*`. 입력 출처를 추적할 수 없는 동적 문자열(예: 자신의 `String` 매개변수를 이어 붙이는 DAO 메서드)은 낮은 신뢰도로 보고합니다.
 - 문자열 만들기: `+`, `String.format`, `.formatted()`, `StringBuilder` 체인, Kotlin 템플릿(`"$x"`, `"${x}"`), `buildString`, `String.join`을 지역 변수와 재할당을 거쳐 따라갑니다.
-- 고정된 텍스트는 보고하지 않습니다: 리터럴, 리터럴로만 만든 `final`(또는 인터페이스) 문자열 상수, 리터럴로 초기화한 Kotlin `const val`과 `open`이 아닌 `val`, 같은 파일에 선언된 enum의 `.name()`. `StringBuilder`나 값을 쓰는 배열·컬렉션은 `final` 필드여도 고정 텍스트가 아닙니다. 메서드가 통째로 돌려주거나(`return COLS;`, `return b ? COLS : null;`, Kotlin `fun cols() = COLS`) `Arrays.asList(COLS)`로 감싸는 배열이나 바꿀 수 있는 리스트·집합도 호출한 쪽에서 값을 쓸 수 있으므로 고정 텍스트가 아닙니다. 다른 메서드에 넘기거나 람다로 돌려주는 경우는 따라가지 않으며 고정 텍스트로 남습니다. `final`이 아닌 `String` 필드는 `private`이고, 리터럴로 초기화했고, 애너테이션이 없고, 파일 안 어디서도 다시 대입하지 않을 때만 고정 텍스트로 봅니다. 필드 자신의 선언이 파일 텍스트에서 그 이름 뒤에 대입 연산자가 오는 유일한 곳이어야 합니다. 주석과 문자열은 무시하고, 여러 줄로 나뉜 선언이나 대입, Kotlin `name: Type =`은 읽으며, `a.name =`과 `this@K.name =`도 셉니다. 그래서 익명 클래스, 지역 클래스, setter, 생성자, 줄이 나뉜 대입은 모두 기존 보고를 유지합니다. 클래스나 바깥 클래스에 Lombok `@Setter`, `@Data`, `@Value`, `@Builder`, `@SuperBuilder`, `@AllArgsConstructor`, `@With`, JPA `@Entity`, `@MappedSuperclass`, `@Embeddable`, `@Document`, `@JsonAutoDetect`가 있을 때도 마찬가지입니다. 그 밖에는 이 필드를 그대로 읽은 경우를 변경 가능한 필드로 보고 낮은 신뢰도로 보고합니다. 필드와 같은 이름의 지역 변수나 매개변수는 그 필드의 값을 물려받지 않습니다.
+- 고정된 텍스트는 보고하지 않습니다: 리터럴, 리터럴로만 만든 `final`(또는 인터페이스) 문자열 상수, 리터럴로 초기화한 Kotlin `const val`과 `open`이 아닌 `val`, 같은 파일에 선언된 enum의 `.name()`.
+  <details>
+  <summary>나머지 보기</summary>
+
+  `StringBuilder`나 값을 쓰는 배열·컬렉션은 `final` 필드여도 고정 텍스트가 아닙니다. 메서드가 통째로 돌려주거나(`return COLS;`, `return b ? COLS : null;`, Kotlin `fun cols() = COLS`) `Arrays.asList(COLS)`로 감싸는 배열이나 바꿀 수 있는 리스트·집합도 호출한 쪽에서 값을 쓸 수 있으므로 고정 텍스트가 아닙니다. 다른 메서드에 넘기거나 람다로 돌려주는 경우는 따라가지 않으며 고정 텍스트로 남습니다. `final`이 아닌 `String` 필드는 `private`이고, 리터럴로 초기화했고, 애너테이션이 없고, 파일 안 어디서도 다시 대입하지 않을 때만 고정 텍스트로 봅니다. 필드 자신의 선언이 파일 텍스트에서 그 이름 뒤에 대입 연산자가 오는 유일한 곳이어야 합니다. 주석과 문자열은 무시하고, 여러 줄로 나뉜 선언이나 대입, Kotlin `name: Type =`은 읽으며, `a.name =`과 `this@K.name =`도 셉니다. 그래서 익명 클래스, 지역 클래스, setter, 생성자, 줄이 나뉜 대입은 모두 기존 보고를 유지합니다. 클래스나 바깥 클래스에 Lombok `@Setter`, `@Data`, `@Value`, `@Builder`, `@SuperBuilder`, `@AllArgsConstructor`, `@With`, JPA `@Entity`, `@MappedSuperclass`, `@Embeddable`, `@Document`, `@JsonAutoDetect`가 있을 때도 마찬가지입니다. 그 밖에는 이 필드를 그대로 읽은 경우를 변경 가능한 필드로 보고 낮은 신뢰도로 보고합니다. 필드와 같은 이름의 지역 변수나 매개변수는 그 필드의 값을 물려받지 않습니다.
+
+  </details>
+
 - 안전하다고 추정만 되는 값은 숨기지 않고 낮은 신뢰도(심각도는 최대 medium)로 보고하며 근거 끝에 `; inferred`가 붙습니다: 허용 목록 검사(`if (!ALLOWED.contains(x)) throw ...`, `require(x in ALLOWED)`, 삼항 연산자), `Integer.parseInt` 같은 형 변환, 숫자 타입 매개변수, 고정된 `Map.of(...)` 표 조회, 다른 파일의 상수, 숫자 `parameterType`·OGNL 정적 필드·`<sql>` 조각에 쓰인 MyBatis `${}`.
 - MyBatis `${}`는 추적된 출처가 없어도 보고합니다. 매퍼 매개변수는 호출자에게서 오기 때문입니다. 심각도 high, 상태 suspected, 신뢰도 medium입니다.
-- 한계: 분석은 프로시저 내부(intra-procedural)입니다. 한 파일의 한 메서드 안에서만 따라가며, 메서드나 파일 사이의 데이터 흐름, 타입 해석, Spring 빈 연결은 보지 않습니다. 헬퍼 메서드가 돌려준 값, 변경 가능한 빌더 필드의 값, 다른 파일에 정의된 상수는 따라가지 않습니다. 그런 값이 들어간 조립 문자열은 낮은 신뢰도("no input source identified" 또는 "; inferred")로 보고하고, 헬퍼가 돌려준 값을 그대로 넘기는 경우도 "value from helper(), not followed; inferred"라는 낮은 신뢰도로 보고합니다. 메서드 매개변수나 다른 파일의 상수를 쿼리 전체로 그대로 넘기는 경우도 같은 방식(낮은 신뢰도, "value not followed; inferred")으로 보고하지만, 받는 객체가 그 파일에서 `java.sql.Statement`, `CallableStatement`, Spring `JdbcTemplate`, `NamedParameterJdbcTemplate`, `JdbcOperations`, `JdbcClient`, JPA `EntityManager`, Hibernate `Session` 중 하나로 선언되어 있고 그 라이브러리에서 import한 타입일 때만 해당합니다. `Connection.prepareStatement(sql)`은 제외합니다. 타입을 추론만 하는 객체(`var t = new JdbcTemplate(ds)`, `val st = conn.createStatement()`)나 호출 체인(`conn.createStatement().executeQuery(sql)`)은 타입을 알 수 없으므로 거기에 넘기는 값은 보고하지 않습니다. 타입을 알 수 없는 객체(타입을 적지 않은 변수, 그 밖의 객체에 대한 `query`·`execute`)는 메서드 이름이 너무 흔해서 받는 객체를 모르면 보고하지 않습니다. 필드, 컬렉션, 배열에 저장했거나 다른 메서드에 넘겼거나 조건부로 대입한 `StringBuilder`는 알 수 없는 값도 담고 있는 것으로 취급합니다. SQL로 보이는 호출, 명령을 실행하는 호출, 파일을 여는 호출이 든 익명 클래스, 지역 클래스, Kotlin 익명 객체, Kotlin 지역 함수는 분석하지 않으며(세 규칙 모두 해당), 이 경우 해당 영역은 파일 이름과 함께 `partial`이 됩니다. jOOQ, Exposed, Room, MyBatis `@SelectProvider`/`@InsertProvider`/`@UpdateProvider`/`@DeleteProvider`(SQL 빌더)는 분석하지 않으며, 감지된 라이브러리마다 `partial` 상태의 `source:orm:*` 영역이 추가됩니다. Java와 Kotlin 파일은 매 스캔마다 다시 분석합니다(증분 스캔용으로 결과를 캐시하지 않습니다). 반복문 안에서 하는 작업은 파일마다 상한이 있습니다(반복문 본문은 값이 더 변하지 않을 때까지 다시 훑습니다). 상한을 넘으면 반복문을 한 번만 훑고, 그 때문에 아직 변하던 반복문이 잘린 파일은 `partial`로 보고합니다. PGARD가 쓰는 Kotlin 문법은 람다 다음 줄의 `where`라는 변수 이름을 키워드로 읽어 구문 오류를 남깁니다. 이런 파일은 파싱되는 곳까지만 분석하고, 영역은 해당 파일을 밝히며 `partial`이 됩니다.
+- 한계: 분석은 프로시저 내부(intra-procedural)입니다.
+  <details>
+  <summary>나머지 보기</summary>
+
+  한 파일의 한 메서드 안에서만 따라가며, 메서드나 파일 사이의 데이터 흐름, 타입 해석, Spring 빈 연결은 보지 않습니다. 헬퍼 메서드가 돌려준 값, 변경 가능한 빌더 필드의 값, 다른 파일에 정의된 상수는 따라가지 않습니다. 그런 값이 들어간 조립 문자열은 낮은 신뢰도("no input source identified" 또는 "; inferred")로 보고하고, 헬퍼가 돌려준 값을 그대로 넘기는 경우도 "value from helper(), not followed; inferred"라는 낮은 신뢰도로 보고합니다. 메서드 매개변수나 다른 파일의 상수를 쿼리 전체로 그대로 넘기는 경우도 같은 방식(낮은 신뢰도, "value not followed; inferred")으로 보고하지만, 받는 객체가 그 파일에서 `java.sql.Statement`, `CallableStatement`, Spring `JdbcTemplate`, `NamedParameterJdbcTemplate`, `JdbcOperations`, `JdbcClient`, JPA `EntityManager`, Hibernate `Session` 중 하나로 선언되어 있고 그 라이브러리에서 import한 타입일 때만 해당합니다. `Connection.prepareStatement(sql)`은 제외합니다. 타입을 추론만 하는 객체(`var t = new JdbcTemplate(ds)`, `val st = conn.createStatement()`)나 호출 체인(`conn.createStatement().executeQuery(sql)`)은 타입을 알 수 없으므로 거기에 넘기는 값은 보고하지 않습니다. 타입을 알 수 없는 객체(타입을 적지 않은 변수, 그 밖의 객체에 대한 `query`·`execute`)는 메서드 이름이 너무 흔해서 받는 객체를 모르면 보고하지 않습니다. 필드, 컬렉션, 배열에 저장했거나 다른 메서드에 넘겼거나 조건부로 대입한 `StringBuilder`는 알 수 없는 값도 담고 있는 것으로 취급합니다. SQL로 보이는 호출, 명령을 실행하는 호출, 파일을 여는 호출이 든 익명 클래스, 지역 클래스, Kotlin 익명 객체, Kotlin 지역 함수는 분석하지 않으며(세 규칙 모두 해당), 이 경우 해당 영역은 파일 이름과 함께 `partial`이 됩니다. jOOQ, Exposed, Room, MyBatis `@SelectProvider`/`@InsertProvider`/`@UpdateProvider`/`@DeleteProvider`(SQL 빌더)는 분석하지 않으며, 감지된 라이브러리마다 `partial` 상태의 `source:orm:*` 영역이 추가됩니다. Java와 Kotlin 파일은 매 스캔마다 다시 분석합니다(증분 스캔용으로 결과를 캐시하지 않습니다). 반복문 안에서 하는 작업은 파일마다 상한이 있습니다(반복문 본문은 값이 더 변하지 않을 때까지 다시 훑습니다). 상한을 넘으면 반복문을 한 번만 훑고, 그 때문에 아직 변하던 반복문이 잘린 파일은 `partial`로 보고합니다. PGARD가 쓰는 Kotlin 문법은 람다 다음 줄의 `where`라는 변수 이름을 키워드로 읽어 구문 오류를 남깁니다. 이런 파일은 파싱되는 곳까지만 분석하고, 영역은 해당 파일을 밝히며 `partial`이 됩니다.
+
+  </details>
 
 `PG-CMD-003`(OS 명령 실행)이 보는 것은 다음과 같습니다.
 
 - 싱크: `Runtime.exec(String)`과 `Runtime.exec(String[])`(`Runtime.getRuntime()`, `Runtime` 타입 변수, 또는 `runtime`·`rt`라는 이름의 변수에 대한 호출), `new ProcessBuilder(...)`, `ProcessBuilder.command(...)`, `command().add(...)` / `addAll(...)`, Kotlin의 같은 호출, Apache Commons Exec(`CommandLine.parse(x)`, `new CommandLine(program)`, `addArgument(x)`, `addArgument(x, false)`). 마지막 묶음은 `org.apache.commons.exec`를 import한 파일에서만 봅니다.
 - 심각도: `exec(String)`이나 `CommandLine.parse`에 넘기는 문자열, 셸 래퍼(`sh -c`, `bash -lc`, `cmd /c`, `powershell -Command`, `pwsh -c`. 플래그 자리에 동적 값이 와도 해당)의 스크립트, 프로그램 이름에 요청 입력이 들어가면 **critical**입니다(신뢰도 high, 직접 읽으면 confirmed, 변수를 거치면 suspected). 고정된 프로그램의 인자(`new ProcessBuilder("git", "log", ref)`, 셸 없음)에 요청 입력이 들어가면 **인자 주입**으로 보고하며 심각도 **medium**, suspected, 신뢰도 medium입니다. `addArgument(x, false)`(따옴표 처리 끔)는 high입니다. `--`나 `--end-of-options` 인자 뒤에 놓인 값은 낮은 신뢰도(`; inferred`)로 낮춥니다.
 - 인자 목록은 배열과 리스트 리터럴(`new String[]{...}`, `Arrays.asList`, `List.of`, Kotlin `listOf`, `arrayOf`, `mutableListOf`, `*arrayOf(...)`)에서, 그리고 단계적으로 채운 리스트와 배열(`add`, `addAll`, `Collections.addAll`, 인덱스 대입)에서 읽습니다. 후자는 원소의 위치를 더 이상 알 수 없으므로, 고정된 첫 원소는 프로그램으로, 고정 원소 안에 셸 이름과 그 플래그가 함께 있으면 래퍼로 봅니다.
-- 낮은 신뢰도(`; inferred`)로 낮추는 경우: 값에 대한 허용 목록 검사, 숫자나 UUID, 고정된 표에서의 조회, 헬퍼 메서드가 돌려준 값. 출처를 알 수 없는 값도 low이며, 전체 명령이나 전체 인자 목록으로 그대로 넘어온 매개변수와 다른 파일에 정의된 상수도 low입니다(`no input source identified`, `callers not followed`). 알 수 없는 값은 조용히 넘어가지 않습니다. 리터럴과 같은 파일의 리터럴로만 만든 상수만 고정 값입니다. `Runtime`으로 인식하지 못한 수신자(정적 수신자, 다른 타입의 변수)의 `exec`와 타입이 적혀 있지 않은 수신자의 `command(...)`는 요청 입력이 인자에 도달할 때만 낮은 신뢰도로 보고합니다. 셸 래퍼는 런처(`env`, `sudo -u app`, `nohup`, `timeout 10`, `nice -n 5`, `xargs`) 뒤에 있어도 찾습니다.
+- 낮은 신뢰도(`; inferred`)로 낮추는 경우: 값에 대한 허용 목록 검사, 숫자나 UUID, 고정된 표에서의 조회, 헬퍼 메서드가 돌려준 값.
+  <details>
+  <summary>나머지 보기</summary>
+
+  출처를 알 수 없는 값도 low이며, 전체 명령이나 전체 인자 목록으로 그대로 넘어온 매개변수와 다른 파일에 정의된 상수도 low입니다(`no input source identified`, `callers not followed`). 알 수 없는 값은 조용히 넘어가지 않습니다. 리터럴과 같은 파일의 리터럴로만 만든 상수만 고정 값입니다. `Runtime`으로 인식하지 못한 수신자(정적 수신자, 다른 타입의 변수)의 `exec`와 타입이 적혀 있지 않은 수신자의 `command(...)`는 요청 입력이 인자에 도달할 때만 낮은 신뢰도로 보고합니다. 셸 래퍼는 런처(`env`, `sudo -u app`, `nohup`, `timeout 10`, `nice -n 5`, `xargs`) 뒤에 있어도 찾습니다.
+
+  </details>
+
 - 한계: `envp`와 작업 디렉터리 인자, `ProcessBuilder.environment()`, 시작된 프로그램이 실행하는 스크립트, 리플렉션, 다른 메서드나 파일에서 만든 명령은 검사하지 않습니다. 자체 프로세스 API를 가진 라이브러리(zt-exec, NuProcess)는 분석하지 않으며, 감지된 라이브러리마다 `partial` 상태의 `source:process:*` 영역이 추가됩니다.
 
 `PG-PATH-002`(경로 조작, zip slip)가 보는 것은 다음과 같습니다.
 
 - 싱크: 경로를 만드는 `new File(...)`, `Paths.get(...)`, `Path.of(...)`, `resolve(...)` / `resolveSibling(...)`(`Path`, `File`, 경로 값, 또는 `baseDir` 같은 이름의 수신자), `FileSystems.getDefault().getPath(...)`, `ServletContext.getRealPath(...)`, Kotlin `File(...)`, 그리고 그 경로를 쓰는 `Files.readAllBytes`, `readString`, `readAllLines`, `lines`, `newInputStream`, `newOutputStream`, `newBufferedReader`, `newBufferedWriter`, `write`, `writeString`, `copy`, `move`, `delete`, `deleteIfExists`, `createFile`, `createDirectories`, `list`, `walk`; `FileInputStream`, `FileOutputStream`, `FileReader`, `FileWriter`, `RandomAccessFile`, `PrintWriter`·`PrintStream`·`Formatter`(스트림이 아닌 파일 이름을 받을 때), `ZipFile`, `JarFile`, `java.util.logging.FileHandler`, `FileSystemResource`, `UrlResource("file:" + x)`; 파일을 읽거나 쓰거나 바꾸는 `File`·`Path` 값의 메서드(`delete`, `mkdirs`, `renameTo`, `list`, `listFiles`, Kotlin `readText`, `writeText`, `readBytes`, `inputStream` 등); Commons IO `FileUtils`; Spring `ResourceLoader.getResource("file:" + x)`(`ResourceLoader`나 `ApplicationContext`에서. 다른 수신자는 `file:` 접두사가 있을 때만).
 - 경로는 사용되는 곳에서 한 번만 보고합니다. 반환하거나 저장하거나 다른 메서드에 넘기기만 한 경로, 또는 목록에 없는 호출(예: `ImageIO.read(new File(x))`)이 쓰는 경로는 만든 곳에서 보고합니다.
-- 요청 입력: `PG-SQL-005`와 같고, 거기에 더해 클라이언트가 정한 파일 이름(`MultipartFile.getOriginalFilename()`, `Part.getSubmittedFileName()`, Ktor `originalFileName`. 컨트롤러뿐 아니라 업로드 타입 변수가 나오는 모든 곳)과, zip slip의 경우 압축 파일 항목 이름(`ZipEntry.getName()`, tar·jar·Zip4j 항목, Kotlin `entry.name`)이 있습니다. 항목 타입의 변수, `getNextEntry()`의 결과, `ZipFile`·`ZipInputStream`의 `entries()` / `stream()` 요소(`asSequence().forEach { it.name }`, `for (e in zip.entries())` 포함), 또는 타입이 적혀 있지 않을 때 압축 라이브러리를 import한 파일에서 항목처럼 이름 붙인 변수가 해당합니다(마지막 형태는 신뢰도 medium으로 보고). 다른 타입의 변수(`LogEntry`), 요소 타입이 적힌 컬렉션이나 배열(`List<LogEntry>`. 타입 매개변수나 압축 항목을 상속한 같은 파일의 클래스는 제외)에 대한 `for (entry in logs)`의 반복 변수, `listFiles()`의 파일은 항목이 아닙니다. **`PG-SQL-005`의 의도된 변경:** 이 두 출처는 공유되므로, 압축 항목 이름이나 업로드 파일 이름을 SQL에 이어 붙이면 이제 거기서도 요청 입력으로 봅니다(이전에는 낮은 신뢰도의 알 수 없는 값이었습니다).
-- 낮은 신뢰도(`; inferred`)로 낮추는 경우: 정규화한 경로의 접두사 검사(`p.normalize().startsWith(base)`, `toRealPath()`나 `getCanonicalPath()`와 `startsWith`. 조건식에 직접 쓰거나, 그렇게 만든 변수에 쓰거나, boolean 변수에 담아 두고(`boolean ok = p.normalize().startsWith(base); if (!ok) throw ...;`) 사용하며, 예외를 던지는 가드, `require`, `assert`, 사용 부분을 감싼 `if` 모두 해당. Kotlin `p.takeIf { it.normalize().startsWith(base) } ?: throw ...`도 해당), `..` 거부(`name.contains("..")`), 허용 목록 검사, `FilenameUtils.getName`, `Paths.get(x).getFileName()`, Kotlin `File(x).name`, 숫자나 UUID. 가드는 이름을 든 변수(와 그 변수의 원본 변수)에만 적용됩니다. 다른 변수에 대한 검사, `normalize()`나 실제 경로 없는 접두사 검사, 사용 부분을 덮지 못하는 검사, 변수를 다시 대입하기 전의 검사, 계산만 하고 검사하지 않은(또는 검사해도 빠져나가지 않는) boolean, 다시 대입된 boolean이나 그 boolean이 읽는 값, 같은 입력으로 경로를 다시 만든 경우에는 아무것도 낮추지 않습니다. boolean은 한도 안에서만 펼칩니다(검사 하나에 1KB·이름 8개, 파일 하나에 60,000자). 한도를 넘으면 숨기지 않고 보고를 그대로 둡니다.
-- 한계: 클래스패스 조회(`ClassPathResource`, `ClassLoader.getResource`, `getResourceAsStream`)는 그 자체로는 분석하지 않습니다. 다만 거기서 꺼낸 `File`(`ClassPathResource(...).getFile()`)은 파일로 쓰일 때 다른 파일과 똑같이 검사합니다. 리터럴 `file:` 접두사 없이 사용자가 전부 정하는 URL을 받는 `new UrlResource(...)`는 다루지 않습니다(SSRF라는 별도 범주). `Files.exists`·`size`·`isDirectory`와 `File`의 같은 종류(`exists`, `length` 등)는 내용을 읽지 않으므로 요청 입력일 때만 낮은 신뢰도와 낮은 심각도로 보고합니다. 심볼릭 링크(`toRealPath()`만 해석)와 다른 메서드나 파일로 넘어간 경로는 따라가지 않습니다. 검사한 뒤 쓰지 않은 경로는 보고하지 않고, 검사 아래에서 반환하거나 저장한 경로는 low입니다. `generateSequence { zis.nextEntry }.forEach { ... it.name ... }`로 읽는 압축 항목은 알려진 빈틈입니다. 거기서는 낮은 신뢰도의 "no input source identified"만 보고합니다. 타입이 적혀 있지 않은 변수의 `resolve(...)`는 요청 입력이 도달할 때 낮은 신뢰도로 보고합니다. Okio, Vert.x, Commons VFS의 파일 API는 분석하지 않으며, 감지된 라이브러리마다 `partial` 상태의 `source:file:*` 영역(`PG-PATH-002`)이 추가됩니다(`PG-CMD-003`은 `source:process:*`).
+- 요청 입력: `PG-SQL-005`와 같고, 거기에 더해 클라이언트가 정한 파일 이름(`MultipartFile.getOriginalFilename()`, `Part.getSubmittedFileName()`, Ktor `originalFileName`. 컨트롤러뿐 아니라 업로드 타입 변수가 나오는 모든 곳)과, zip slip의 경우 압축 파일 항목 이름(`ZipEntry.getName()`, tar·jar·Zip4j 항목, Kotlin `entry.name`)이 있습니다.
+  <details>
+  <summary>나머지 보기</summary>
+
+  항목 타입의 변수, `getNextEntry()`의 결과, `ZipFile`·`ZipInputStream`의 `entries()` / `stream()` 요소(`asSequence().forEach { it.name }`, `for (e in zip.entries())` 포함), 또는 타입이 적혀 있지 않을 때 압축 라이브러리를 import한 파일에서 항목처럼 이름 붙인 변수가 해당합니다(마지막 형태는 신뢰도 medium으로 보고). 다른 타입의 변수(`LogEntry`), 요소 타입이 적힌 컬렉션이나 배열(`List<LogEntry>`. 타입 매개변수나 압축 항목을 상속한 같은 파일의 클래스는 제외)에 대한 `for (entry in logs)`의 반복 변수, `listFiles()`의 파일은 항목이 아닙니다. **`PG-SQL-005`의 의도된 변경:** 이 두 출처는 공유되므로, 압축 항목 이름이나 업로드 파일 이름을 SQL에 이어 붙이면 이제 거기서도 요청 입력으로 봅니다(이전에는 낮은 신뢰도의 알 수 없는 값이었습니다).
+
+  </details>
+
+- 낮은 신뢰도(`; inferred`)로 낮추는 경우: 정규화한 경로의 접두사 검사(`p.normalize().startsWith(base)`, `toRealPath()`나 `getCanonicalPath()`와 `startsWith`. 조건식에 직접 쓰거나, 그렇게 만든 변수에 쓰거나, boolean 변수에 담아 두고(`boolean ok = p.normalize().startsWith(base); if (!ok) throw ...;`) 사용하며, 예외를 던지는 가드, `require`, `assert`, 사용 부분을 감싼 `if` 모두 해당. Kotlin `p.takeIf { it.normalize().startsWith(base) } ?: throw ...`도 해당), `..` 거부(`name.contains("..")`), 허용 목록 검사, `FilenameUtils.getName`, `Paths.get(x).getFileName()`, Kotlin `File(x).name`, 숫자나 UUID.
+  <details>
+  <summary>나머지 보기</summary>
+
+  가드는 이름을 든 변수(와 그 변수의 원본 변수)에만 적용됩니다. 다른 변수에 대한 검사, `normalize()`나 실제 경로 없는 접두사 검사, 사용 부분을 덮지 못하는 검사, 변수를 다시 대입하기 전의 검사, 계산만 하고 검사하지 않은(또는 검사해도 빠져나가지 않는) boolean, 다시 대입된 boolean이나 그 boolean이 읽는 값, 같은 입력으로 경로를 다시 만든 경우에는 아무것도 낮추지 않습니다. boolean은 한도 안에서만 펼칩니다(검사 하나에 1KB·이름 8개, 파일 하나에 60,000자). 한도를 넘으면 숨기지 않고 보고를 그대로 둡니다.
+
+  </details>
+
+- 한계: 클래스패스 조회(`ClassPathResource`, `ClassLoader.getResource`, `getResourceAsStream`)는 그 자체로는 분석하지 않습니다.
+  <details>
+  <summary>나머지 보기</summary>
+
+  다만 거기서 꺼낸 `File`(`ClassPathResource(...).getFile()`)은 파일로 쓰일 때 다른 파일과 똑같이 검사합니다. 리터럴 `file:` 접두사 없이 사용자가 전부 정하는 URL을 받는 `new UrlResource(...)`는 다루지 않습니다(SSRF라는 별도 범주). `Files.exists`·`size`·`isDirectory`와 `File`의 같은 종류(`exists`, `length` 등)는 내용을 읽지 않으므로 요청 입력일 때만 낮은 신뢰도와 낮은 심각도로 보고합니다. 심볼릭 링크(`toRealPath()`만 해석)와 다른 메서드나 파일로 넘어간 경로는 따라가지 않습니다. 검사한 뒤 쓰지 않은 경로는 보고하지 않고, 검사 아래에서 반환하거나 저장한 경로는 low입니다. `generateSequence { zis.nextEntry }.forEach { ... it.name ... }`로 읽는 압축 항목은 알려진 빈틈입니다. 거기서는 낮은 신뢰도의 "no input source identified"만 보고합니다. 타입이 적혀 있지 않은 변수의 `resolve(...)`는 요청 입력이 도달할 때 낮은 신뢰도로 보고합니다. Okio, Vert.x, Commons VFS의 파일 API는 분석하지 않으며, 감지된 라이브러리마다 `partial` 상태의 `source:file:*` 영역(`PG-PATH-002`)이 추가됩니다(`PG-CMD-003`은 `source:process:*`).
+
+  </details>
 
 `PG-XSS-004`(XSS)가 보는 것은 다음과 같습니다.
 
 - 코드의 싱크: `response.getWriter()`와 `response.getOutputStream()`의 `write`, `print`, `println`, `append`, `printf`(`PrintWriter` 변수나 래퍼를 거쳐도 해당), Kotlin `response.writer`, Ktor `call.respondText(text, ContentType.Text.Html)`, `ResponseEntity.ok().contentType(TEXT_HTML).body(x)`, WebFlux `contentType(TEXT_HTML).bodyValue(x)`, 그리고 응답 본문인 Spring 핸들러(`@ResponseBody` 또는 `@RestController`의 메서드)가 `String`이나 `ResponseEntity<String>`으로 돌려주는 값.
 - 템플릿의 싱크: JSP `<%= ... %>`, 스크립틀릿의 `out.print/println/write/append(...)`, 템플릿 본문과 HTML 태그 속성(태그 라이브러리 태그의 속성은 제외)의 `${...}`, `<c:out escapeXml="false">`, Thymeleaf `th:utext`, `data-th-utext`, `[( ... )]`. `.jsp`, `.jspx`, `.jspf`, `.tag`, `.tagx`와 Thymeleaf를 쓰는 모든 `.html` 파일을 패턴과 작은 토크나이저로 읽으며, 템플릿 엔진을 실행하지는 않습니다.
 - 보고하지 않는 경우(템플릿이 값을 이스케이프하거나 응답이 HTML이 아님): `th:text`, `[[ ... ]]`, `<c:out>`, `fn:escapeXml`, JSON을 돌려주는 `@RestController`(객체, `Map`, JSON으로 지정한 `produces`), HTML이 아닌 값으로 고정된 content type, `@Controller`의 뷰 이름, 던진 예외 메시지, 리터럴, `isELIgnored="true"`, 주석.
-- 요청 입력: 코드에서는 `PG-SQL-005`와 같습니다. 템플릿에서는 스크립틀릿의 `request.getParameter/getHeader/getQueryString/getRequestURI/...`(스크립틀릿 변수를 거쳐도 해당), EL의 `param`, `paramValues`, `header`, `cookie`, Thymeleaf의 `${param.x}`와 `#request.getParameter(...)`입니다. Thymeleaf 모델 값은 다른 파일의 컨트롤러가 요청 입력으로 채우는 속성(`model.addAttribute("name", x)`, `modelAndView.addObject`, `new ModelAndView(view, "name", x)`, `request.setAttribute`)과 연결합니다. 핸들러가 돌려주는 뷰가 리터럴, 같은 파일의 `static final` String(Kotlin `const val`), 그 둘의 연결, 조건식의 두 갈래, `new ModelAndView("view", ...)`, `mav.setViewName("view")` 중 하나이면 그 이름의 템플릿(`templates/` 아래)에만 중간 신뢰도로 연결하고 근거에 컨트롤러 파일과 줄이 표시됩니다. `RedirectAttributes.addFlashAttribute` 값은 `redirect:/path` 리터럴이 가리키는, 같은 컨트롤러 파일의 GET 핸들러가 돌려주는 뷰에 연결합니다(매핑의 경로 변수는 리터럴 구간과 일치로 봅니다). `@ModelAttribute` 메서드(반환값, 또는 `Model`에 넣는 값)는 그 컨트롤러의 다른 핸들러가 돌려주는 모든 뷰에 연결합니다. 뷰를 확정할 수 없거나(변수, 메서드 호출, 다른 파일의 상수, `forward:`, 다른 파일 핸들러로의 리다이렉트), 속성이 하위 클래스나 다른 파일의 뷰에도 닿을 수 있으면 속성 이름만 일치하는 경우로 보고 낮은 신뢰도(`; inferred`)이며, 어떤 템플릿도 제외하지 않습니다.
+- 요청 입력: 코드에서는 `PG-SQL-005`와 같습니다.
+  <details>
+  <summary>나머지 보기</summary>
+
+  템플릿에서는 스크립틀릿의 `request.getParameter/getHeader/getQueryString/getRequestURI/...`(스크립틀릿 변수를 거쳐도 해당), EL의 `param`, `paramValues`, `header`, `cookie`, Thymeleaf의 `${param.x}`와 `#request.getParameter(...)`입니다. Thymeleaf 모델 값은 다른 파일의 컨트롤러가 요청 입력으로 채우는 속성(`model.addAttribute("name", x)`, `modelAndView.addObject`, `new ModelAndView(view, "name", x)`, `request.setAttribute`)과 연결합니다. 핸들러가 돌려주는 뷰가 리터럴, 같은 파일의 `static final` String(Kotlin `const val`), 그 둘의 연결, 조건식의 두 갈래, `new ModelAndView("view", ...)`, `mav.setViewName("view")` 중 하나이면 그 이름의 템플릿(`templates/` 아래)에만 중간 신뢰도로 연결하고 근거에 컨트롤러 파일과 줄이 표시됩니다. `RedirectAttributes.addFlashAttribute` 값은 `redirect:/path` 리터럴이 가리키는, 같은 컨트롤러 파일의 GET 핸들러가 돌려주는 뷰에 연결합니다(매핑의 경로 변수는 리터럴 구간과 일치로 봅니다). `@ModelAttribute` 메서드(반환값, 또는 `Model`에 넣는 값)는 그 컨트롤러의 다른 핸들러가 돌려주는 모든 뷰에 연결합니다. 뷰를 확정할 수 없거나(변수, 메서드 호출, 다른 파일의 상수, `forward:`, 다른 파일 핸들러로의 리다이렉트), 속성이 하위 클래스나 다른 파일의 뷰에도 닿을 수 있으면 속성 이름만 일치하는 경우로 보고 낮은 신뢰도(`; inferred`)이며, 어떤 템플릿도 제외하지 않습니다.
+
+  </details>
+
 - 심각도: HTML인 응답에 요청 입력을 쓰면 high(직접 읽으면 confirmed)입니다. 쓰기 전에 content type을 지정하지 않았다면 신뢰도는 medium입니다. `@RestController`가 요청 입력으로 만든 String 본문은 HTML 마크업이 들어 있지 않으면 낮은 신뢰도, 들어 있으면 medium입니다.
 - 낮은 신뢰도(`; inferred`, 심각도 최대 medium)로 낮추는 경우: 이스케이프 도우미(`HtmlUtils.htmlEscape`, `StringEscapeUtils.escapeHtml4`, OWASP `Encode.forHtml*`, `encodeFor*`, Guava `htmlEscaper().escape`, Thymeleaf `#strings.escapeXml`, JSP 사용자 정의 이스케이프)를 거친 값, 실패 시 빠져나가는 허용 목록·패턴 검사(또는 성공 분기 안의 사용), 고정되지 않은 content type(일부 분기에서만 지정한 경우 포함), 그리고 응답에 쓰거나 응답 본문 핸들러가 돌려주는 출처 불명의 상수가 아닌 모든 값: 헬퍼 결과(`render(name)`: `value from render(), not followed`), 필드, 단순 매개변수, 출처를 따라가지 않는 값을 쓰는 `th:utext`나 `${bean.property}`. 리터럴, 숫자·불리언, 알려진 JSON 직렬화 도구의 결과(`writeValueAsString`, `writeValueAsBytes`, `toJson`, `toJSONString`, `encodeToString`)만 보고하지 않습니다.
-- 한계: 핸들러의 반환값은 선언된 타입(`String`, `ResponseEntity<String>`. 다른 선언 타입은 JSON 본문)으로, 선언된 타입이 없으면(Kotlin 표현식 본문) 텍스트를 만드는 표현식(리터럴, 템플릿, 연결, 변수)으로 판단하며 호출 결과만 있는 값은 텍스트로 읽지 않습니다. 메서드 호출을 거친 요청 입력은 그 호출의 결과로 보고하고 따라가지 않습니다. Thymeleaf 모델 값은 속성 이름과 돌려주는 뷰 이름으로만 연결합니다(빈 메서드 분석 없음). JSP 파일(`.jsp`, `.jspx`, `.jspf`, `.tag`, `.tagx`)은 항상 읽고, Thymeleaf `.html`과 다른 엔진의 파일은 Java·Kotlin 프로젝트(Java·Kotlin 파일, 또는 `pom.xml`·`build.gradle(.kts)`)에서만 읽으며, `.html`·`.mustache`·`.vm` 파일이 있는 Node나 Python 저장소에는 템플릿 영역이 생기지 않습니다. 다른 템플릿 엔진은 읽지 않습니다. FreeMarker, Velocity, Pebble, Mustache, JTE(파일 또는 API import)는 `partial`인 `source:template:*` 영역(규칙 `PG-XSS-004`)을 추가하고, `<jsp:scriptlet>`·`<jsp:expression>`·`<jsp:declaration>`은 템플릿 영역을 partial로 만들며, 서블릿·URL·HTTP 클라이언트 API와 함께 리플렉션으로 호출하는 파일이나 서블릿 응답이 아닌 수신자 타입에서 수신자 없이 `writer`, `outputStream`, `getWriter()`, `getOutputStream()`을 쓰는 Kotlin 확장 함수(또는 `URL`, `HttpClient`, `WebClient`, `RestTemplate`, `OkHttpClient`에 대한 확장 함수가 수신자 이름 없이 URL을 열거나 HTTP 요청을 시작하는 경우)도 해당 영역을 partial로 만듭니다. 요청·응답 타입(`ApplicationCall`, `ServerRequest`, `HttpServletResponse` 등)의 확장 함수는 수신자를 통해 읽습니다. 수신자 이름 없는 `respondText(...)`, `parameters[...]`, `queryParam(...)`, `writer.write(...)`은 그 수신자의 것으로 보며, 함수 본문이나 파일에 같은 이름이 따로 선언되어 있으면 그것을 따릅니다. Kotlin `unsafe { +text }`와 `unsafe { raw(text) }`(kotlinx.html)는 이스케이프 없는 HTML 출력입니다. WebFlux `ServerResponse.ok()....bodyValue(...)`와 `bodyValueAndAwait(...)`는 싱크입니다. HTML content type 뒤에서는 높은 신뢰도, JSON 뒤에서는 보고하지 않으며, content type이 지정되지 않으면 마크업이 있는 문자열은 중간, 그 밖의 문자열은 낮은 신뢰도입니다(`String`이 아닌 타입이 확인되는 값은 JSON 객체로 보고 제외). `WebClient` 요청 본문은 응답 본문이 아닙니다. 따라가지 않으므로 이전처럼 보고하지 않는 경우: 변수에 담아 둔 `ServerResponse` 빌더(`val b = ServerResponse.ok(); b.contentType(TEXT_HTML); b.bodyValueAndAwait(...)`), JSON content type에 HTML 문자열 본문을 쓰는 경우(선언한 타입을 따르는 것이 의도입니다). 플래시 속성의 `redirect:`는 `/`로 시작할 때만 따라가며, 같은 모양이면 리터럴 매핑을 경로 변수 매핑보다 먼저 봅니다. 서블릿 수신자 타입이라는 이유만으로, 또는 `writer`라는 지역 변수가 있다는 이유만으로 확장 함수를 partial로 만들지 않습니다. 템플릿 결과는 `source:jvm-templates` 영역에 표시됩니다.
+- 한계: 핸들러의 반환값은 선언된 타입(`String`, `ResponseEntity<String>`. 다른 선언 타입은 JSON 본문)으로, 선언된 타입이 없으면(Kotlin 표현식 본문) 텍스트를 만드는 표현식(리터럴, 템플릿, 연결, 변수)으로 판단하며 호출 결과만 있는 값은 텍스트로 읽지 않습니다.
+  <details>
+  <summary>나머지 보기</summary>
+
+  메서드 호출을 거친 요청 입력은 그 호출의 결과로 보고하고 따라가지 않습니다. Thymeleaf 모델 값은 속성 이름과 돌려주는 뷰 이름으로만 연결합니다(빈 메서드 분석 없음). JSP 파일(`.jsp`, `.jspx`, `.jspf`, `.tag`, `.tagx`)은 항상 읽고, Thymeleaf `.html`과 다른 엔진의 파일은 Java·Kotlin 프로젝트(Java·Kotlin 파일, 또는 `pom.xml`·`build.gradle(.kts)`)에서만 읽으며, `.html`·`.mustache`·`.vm` 파일이 있는 Node나 Python 저장소에는 템플릿 영역이 생기지 않습니다. 다른 템플릿 엔진은 읽지 않습니다. FreeMarker, Velocity, Pebble, Mustache, JTE(파일 또는 API import)는 `partial`인 `source:template:*` 영역(규칙 `PG-XSS-004`)을 추가하고, `<jsp:scriptlet>`·`<jsp:expression>`·`<jsp:declaration>`은 템플릿 영역을 partial로 만들며, 서블릿·URL·HTTP 클라이언트 API와 함께 리플렉션으로 호출하는 파일이나 서블릿 응답이 아닌 수신자 타입에서 수신자 없이 `writer`, `outputStream`, `getWriter()`, `getOutputStream()`을 쓰는 Kotlin 확장 함수(또는 `URL`, `HttpClient`, `WebClient`, `RestTemplate`, `OkHttpClient`에 대한 확장 함수가 수신자 이름 없이 URL을 열거나 HTTP 요청을 시작하는 경우)도 해당 영역을 partial로 만듭니다. 요청·응답 타입(`ApplicationCall`, `ServerRequest`, `HttpServletResponse` 등)의 확장 함수는 수신자를 통해 읽습니다. 수신자 이름 없는 `respondText(...)`, `parameters[...]`, `queryParam(...)`, `writer.write(...)`은 그 수신자의 것으로 보며, 함수 본문이나 파일에 같은 이름이 따로 선언되어 있으면 그것을 따릅니다. Kotlin `unsafe { +text }`와 `unsafe { raw(text) }`(kotlinx.html)는 이스케이프 없는 HTML 출력입니다. WebFlux `ServerResponse.ok()....bodyValue(...)`와 `bodyValueAndAwait(...)`는 싱크입니다. HTML content type 뒤에서는 높은 신뢰도, JSON 뒤에서는 보고하지 않으며, content type이 지정되지 않으면 마크업이 있는 문자열은 중간, 그 밖의 문자열은 낮은 신뢰도입니다(`String`이 아닌 타입이 확인되는 값은 JSON 객체로 보고 제외). `WebClient` 요청 본문은 응답 본문이 아닙니다. 따라가지 않으므로 이전처럼 보고하지 않는 경우: 변수에 담아 둔 `ServerResponse` 빌더(`val b = ServerResponse.ok(); b.contentType(TEXT_HTML); b.bodyValueAndAwait(...)`), JSON content type에 HTML 문자열 본문을 쓰는 경우(선언한 타입을 따르는 것이 의도입니다). 플래시 속성의 `redirect:`는 `/`로 시작할 때만 따라가며, 같은 모양이면 리터럴 매핑을 경로 변수 매핑보다 먼저 봅니다. 서블릿 수신자 타입이라는 이유만으로, 또는 `writer`라는 지역 변수가 있다는 이유만으로 확장 함수를 partial로 만들지 않습니다. 템플릿 결과는 `source:jvm-templates` 영역에 표시됩니다.
+
+  </details>
 
 Spring Security와 세션 설정 규칙(`PG-CSRF-001`, `PG-COOKIE-001`, 새 규칙 `PG-CONF-001`. Java·Kotlin 소스와 `application*.properties` / `application*.yml`을 봅니다)이 보는 것은 다음과 같습니다.
 
-- `PG-CSRF-001`: CSRF 보호를 끄는 설정(`http.csrf().disable()`, `csrf(c -> c.disable())`, `csrf(AbstractHttpConfigurer::disable)`, Kotlin DSL `csrf { disable() }`)을 필터 체인마다 판단합니다. **세션·쿠키 인증**(`formLogin`, `rememberMe`, `oauth2Login`, STATELESS가 아닌 `sessionManagement` 정책, 또는 `sessionCreationPolicy`가 아예 없는 경우)은 medium으로 보고합니다. **명시적으로 STATELESS이고 `oauth2ResourceServer`의 기본 bearer 처리를 쓰는 체인**은 위조된 요청에 실릴 쿠키가 없으므로 보고하지 않습니다. STATELESS와 `httpBasic`(브라우저가 basic 자격 증명을 자동으로 보냄), `formLogin`, `rememberMe`, 폼 본문 토큰을 받는 resource server가 함께 있으면 medium입니다. 판단할 수 없는 경우는 낮은 신뢰도로 보고하고 `; inferred`를 붙입니다. 이름만 알 수 있는 JWT·토큰 필터, 사용자 정의 `bearerTokenResolver`나 폼·쿼리 파라미터 토큰, bearer 설정이 전혀 없는 STATELESS, 고정 값이 아닌 정책, 정책 없이 bearer만 있는 경우, customizer의 분기 안에서나 조건식·변수 customizer로 CSRF를 끄는 경우, 일부 경로만 CSRF에서 제외하는 경우(`ignoringRequestMatchers(...)`. `"/**"`나 `anyRequest()`는 전체 해제로 봅니다)입니다. 사용자 정의 configurer(`apply`, `with`), 이 파일에 없는 도우미 메서드, 변수에 담긴 customizer로 끝나는 필터 체인은 영역을 partial로 만듭니다. 같은 파일의 도우미는 따라갑니다. 분기, `return`(반복문, `try`, Kotlin `?: return` 안의 것 포함), 또는 `try`/`catch`, 람다, 도우미가 삼킬 수 있는 `throw` 뒤의 코드는 조건부(low)로 봅니다. 체인 메서드 안의 어떤 `try`/`catch`도 잡지 않고 파일의 다른 코드가 호출하지 않는 메서드의 `throw`는 설정 전체를 중단시키므로 그 뒤의 코드는 항상 실행되는 것으로 봅니다. `finally` 블록은 항상 실행됩니다. Kotlin 람다는 명시한 라벨의 `return@label`로(라벨이 없으면 람다를 넘긴 함수 이름으로) 빠져나가며, 익명 `fun() { }` 안의 단독 `return`은 그 함수만 끝냅니다. 지역 변수는 범위가 아니라 이름으로 맞추고, 변수에 담긴 세션 정책이나 customizer는 해석하지 않으며, 이런 경우는 low와 `inferred`로 남습니다.
-- `PG-COOKIE-001`: `setHttpOnly(true)`와 `setSecure(true)`(또는 Kotlin 프로퍼티, `apply { }` 블록)가 없는 서블릿 `Cookie`(`new Cookie(...)`, Kotlin `Cookie(...)`), `httpOnly(true)`, `secure(true)`, `sameSite(...)`가 없는 Spring `ResponseCookie.from(...)`, HttpOnly나 Secure가 없는 직접 쓴 `Set-Cookie` 헤더, Spring Session의 `setUseHttpOnlyCookie(false)` / `setUseSecureCookie(false)`, false로 설정한 `SessionCookieConfig`, `application.properties` / `application.yml`의 `server.servlet.session.cookie.http-only` 또는 `secure`=false를 봅니다. 세션·인증 쿠키처럼 보이는 쿠키(이름이나 값을 만드는 표현식 기준)만 판단하며, 서블릿 `Cookie`와 프로퍼티는 SameSite가 없다는 이유만으로는 보고하지 않습니다. 삭제용 쿠키(`setMaxAge(0)`, 빈 값)는 건너뜁니다. 변수, 분기, 다른 메서드로 넘긴 쿠키에서 정해지는 플래그는 낮은 신뢰도로 보고하고 inferred를 붙이며, 리터럴로 고정된 안전한 값만 보고하지 않습니다.
+- `PG-CSRF-001`: CSRF 보호를 끄는 설정(`http.csrf().disable()`, `csrf(c -> c.disable())`, `csrf(AbstractHttpConfigurer::disable)`, Kotlin DSL `csrf { disable() }`)을 필터 체인마다 판단합니다.
+  <details>
+  <summary>나머지 보기</summary>
+
+  **세션·쿠키 인증**(`formLogin`, `rememberMe`, `oauth2Login`, STATELESS가 아닌 `sessionManagement` 정책, 또는 `sessionCreationPolicy`가 아예 없는 경우)은 medium으로 보고합니다. **명시적으로 STATELESS이고 `oauth2ResourceServer`의 기본 bearer 처리를 쓰는 체인**은 위조된 요청에 실릴 쿠키가 없으므로 보고하지 않습니다. STATELESS와 `httpBasic`(브라우저가 basic 자격 증명을 자동으로 보냄), `formLogin`, `rememberMe`, 폼 본문 토큰을 받는 resource server가 함께 있으면 medium입니다. 판단할 수 없는 경우는 낮은 신뢰도로 보고하고 `; inferred`를 붙입니다. 이름만 알 수 있는 JWT·토큰 필터, 사용자 정의 `bearerTokenResolver`나 폼·쿼리 파라미터 토큰, bearer 설정이 전혀 없는 STATELESS, 고정 값이 아닌 정책, 정책 없이 bearer만 있는 경우, customizer의 분기 안에서나 조건식·변수 customizer로 CSRF를 끄는 경우, 일부 경로만 CSRF에서 제외하는 경우(`ignoringRequestMatchers(...)`. `"/**"`나 `anyRequest()`는 전체 해제로 봅니다)입니다. 사용자 정의 configurer(`apply`, `with`), 이 파일에 없는 도우미 메서드, 변수에 담긴 customizer로 끝나는 필터 체인은 영역을 partial로 만듭니다. 같은 파일의 도우미는 따라갑니다. 분기, `return`(반복문, `try`, Kotlin `?: return` 안의 것 포함), 또는 `try`/`catch`, 람다, 도우미가 삼킬 수 있는 `throw` 뒤의 코드는 조건부(low)로 봅니다. 체인 메서드 안의 어떤 `try`/`catch`도 잡지 않고 파일의 다른 코드가 호출하지 않는 메서드의 `throw`는 설정 전체를 중단시키므로 그 뒤의 코드는 항상 실행되는 것으로 봅니다. `finally` 블록은 항상 실행됩니다. Kotlin 람다는 명시한 라벨의 `return@label`로(라벨이 없으면 람다를 넘긴 함수 이름으로) 빠져나가며, 익명 `fun() { }` 안의 단독 `return`은 그 함수만 끝냅니다. 지역 변수는 범위가 아니라 이름으로 맞추고, 변수에 담긴 세션 정책이나 customizer는 해석하지 않으며, 이런 경우는 low와 `inferred`로 남습니다.
+
+  </details>
+
+- `PG-COOKIE-001`: `setHttpOnly(true)`와 `setSecure(true)`(또는 Kotlin 프로퍼티, `apply { }` 블록)가 없는 서블릿 `Cookie`(`new Cookie(...)`, Kotlin `Cookie(...)`), `httpOnly(true)`, `secure(true)`, `sameSite(...)`가 없는 Spring `ResponseCookie.from(...)`, HttpOnly나 Secure가 없는 직접 쓴 `Set-Cookie` 헤더, Spring Session의 `setUseHttpOnlyCookie(false)` / `setUseSecureCookie(false)`, false로 설정한 `SessionCookieConfig`, `application.properties` / `application.yml`의 `server.servlet.session.cookie.http-only` 또는 `secure`=false를 봅니다.
+  <details>
+  <summary>나머지 보기</summary>
+
+  세션·인증 쿠키처럼 보이는 쿠키(이름이나 값을 만드는 표현식 기준)만 판단하며, 서블릿 `Cookie`와 프로퍼티는 SameSite가 없다는 이유만으로는 보고하지 않습니다. 삭제용 쿠키(`setMaxAge(0)`, 빈 값)는 건너뜁니다. 변수, 분기, 다른 메서드로 넘긴 쿠키에서 정해지는 플래그는 낮은 신뢰도로 보고하고 inferred를 붙이며, 리터럴로 고정된 안전한 값만 보고하지 않습니다.
+
+  </details>
+
 - `PG-CONF-001`: 마지막 규칙의 `anyRequest().permitAll()`(또는 `requestMatchers("/**").permitAll()`, Kotlin `authorize(anyRequest, permitAll)`), 정적 리소스가 아닌 경로의 `web.ignoring()`(`/css/**`, `/js/**`, 파일 확장자, `PathRequest.toStaticResources()`는 괜찮고, 문서 엔드포인트와 읽을 수 없는 경로는 low), 자격 증명과 함께 쓴 와일드카드 CORS(`allowedOrigins("*")`, `allowedOriginPatterns("*")`, `@CrossOrigin(origins = "*")`), `@EnableWebSecurity(debug = true)`와 보안 디버그 로그(낮은 심각도), 프로젝트의 Java·Kotlin 파일과 Maven·Gradle 파일 어디에도 웹 보안(`spring-boot-starter-security`, `spring-security-web`·`-config`, `SecurityFilterChain`·`@EnableWebSecurity` import. 인코더나 `spring-security-crypto`만으로는 해당하지 않음)이 보이지 않을 때의 `management.endpoints.web.exposure.include=*`(항상 low, inferred)를 봅니다. 앞선 제한 규칙, `securityMatcher`, 개발 프로파일은 신뢰도를 낮춥니다.
-- 설정 파일: `application.properties`, `application-*.properties`, `application.yml`, `application-*.yml`(`.yaml` 포함)은 Java·Kotlin 프로젝트에서만 읽으며, 작은 YAML 리더(블록 매핑, 스칼라 목록, 한 줄 flow 목록, `---` 문서. 앵커와 여러 줄 flow 컬렉션은 아님)를 사용합니다. `application-dev`, `-local`, `-test` 같은 프로파일이나 리터럴이 아닌 값(`${VAR}`, `${VAR:false}`, `@token@`, `!!bool false`)은 low이며 inferred입니다. `false`, `off`, `no`, `0`은 false로, `true`, `on`, `yes`, `1`만 안전한 값으로 봅니다. 256 KiB를 넘는 파일, 4 KiB를 넘는 줄, 형식이 깨졌거나 읽을 수 없는 파일, 앵커·별칭·병합 키·중첩 flow 맵이 있는 YAML은 커버리지 영역 `source:jvm-config`에서 partial로 보고합니다. 디버그와 Actuator 발견 항목은 규칙 수준 CWE(CWE-942, CWE-862)를 그대로 쓰며, 항목별 CWE는 기록하지 않습니다.
+- 설정 파일: `application.properties`, `application-*.properties`, `application.yml`, `application-*.yml`(`.yaml` 포함)은 Java·Kotlin 프로젝트에서만 읽으며, 작은 YAML 리더(블록 매핑, 스칼라 목록, 한 줄 flow 목록, `---` 문서. 앵커와 여러 줄 flow 컬렉션은 아님)를 사용합니다.
+  <details>
+  <summary>나머지 보기</summary>
+
+  `application-dev`, `-local`, `-test` 같은 프로파일이나 리터럴이 아닌 값(`${VAR}`, `${VAR:false}`, `@token@`, `!!bool false`)은 low이며 inferred입니다. `false`, `off`, `no`, `0`은 false로, `true`, `on`, `yes`, `1`만 안전한 값으로 봅니다. 256 KiB를 넘는 파일, 4 KiB를 넘는 줄, 형식이 깨졌거나 읽을 수 없는 파일, 앵커·별칭·병합 키·중첩 flow 맵이 있는 YAML은 커버리지 영역 `source:jvm-config`에서 partial로 보고합니다. 디버그와 Actuator 발견 항목은 규칙 수준 CWE(CWE-942, CWE-862)를 그대로 쓰며, 항목별 CWE는 기록하지 않습니다.
+
+  </details>
 
 `PG-SSRF-002`(SSRF)가 보는 것은 다음과 같습니다.
 
@@ -681,21 +801,68 @@ Spring Security와 세션 설정 규칙(`PG-CSRF-001`, `PG-COOKIE-001`, 새 규�
 
 암호화 규칙(`PG-CRYPTO-001`, `PG-CRYPTO-002`, `PG-CRYPTO-003`)과 비밀번호 저장 규칙(`PG-AUTH-001`)이 보는 것. 이 규칙들은 JavaScript, Go 버전과 같은 규칙 id를 쓰며, 그 버전들처럼 taint 규칙이 아니라 한 파일 안의 패턴 규칙입니다. 값은 한 번만 대입되는 지역 변수, `final` 상수, 같은 파일의 필드까지만 따라갑니다.
 
-- `PG-CRYPTO-001`(비밀번호의 약한 해시): `MessageDigest.getInstance("MD5" | "SHA-1" | "SHA")`(상수, `MessageDigestAlgorithms.MD5`, `DigestUtils.getDigest`를 거친 경우 포함), Guava `Hashing.md5()`·`Hashing.sha1()`, Commons Codec와 Spring의 `DigestUtils.md5Hex`·`sha1Hex`·`md5DigestAsHex` 등입니다. 같은 호출 체인, 다이제스트 변수, 또는 매개변수를 해시하는 같은 파일의 헬퍼 메서드를 통해 비밀번호 이름의 값(`password`, `pwd`, `getPassword()` 등)이 해시될 때 보고합니다. 다른 값(ETag, 체크섬, 캐시 키)의 해시는 JavaScript, Go와 같이 보고하지 않습니다. 비밀번호 이름의 메서드나 클래스 안에 있지만 비밀번호 값이 보이지 않는 약한 해시는 낮은 신뢰도로 보고합니다. 더 이상 권장되지 않는 Spring 인코더 `StandardPasswordEncoder`, `LdapShaPasswordEncoder`, `MessageDigestPasswordEncoder`, `Md4PasswordEncoder`는 생성되는 곳에서 보고합니다.
-- `PG-CRYPTO-002`(하드코딩된 키·비밀정보): `new SecretKeySpec(...)`, `Keys.hmacShaKeyFor`, JJWT `signWith`·`setSigningKey`, Auth0 `Algorithm.HMAC256/384/512`, Nimbus `MACSigner`·`MACVerifier`, Shiro `setCipherKey`, `PBEKeySpec`에 전달되는 문자열 리터럴(`"...".getBytes()`, Kotlin `toByteArray()`), 리터럴 바이트 배열, 모두 0인 배열, 리터럴의 Base64·16진수 디코딩입니다. 직접 전달하거나 파일 안의 `final` 상수, Kotlin `const val`, 한 번만 대입되는 지역 변수를 거쳐도 읽습니다. 리터럴 키는 높은 신뢰도입니다. `@Value("${jwt.secret:literal}")`(`${a:${B:literal}}` 같은 중첩 기본값 포함), `System.getProperty(name, "literal")`, `getOrDefault`, `Optional.orElse`, 삼항 연산자, Kotlin `?:`에서 오는 비어 있지 않은 리터럴 기본값은 설정이 없을 때 그 기본값이 쓰이므로 중간 신뢰도이며 evidence는 "default value in source"입니다. 빈 기본값이나 기본값이 없는 경우는 보고하지 않습니다. 키 API에 닿는 키 기본값은 설정이 없을 때 그 기본값이 곧 키이므로 중간 신뢰도이고, 약한 암호 알고리즘의 기본값은 환경마다 설정으로 덮어쓰는 것이 보통이고 변환 이름 자체는 비밀정보가 아니므로 낮은 신뢰도로 둡니다. 키 API에서 읽히지 않는 필드나 매개변수의 `@Value` 기본값은 속성 이름이나 필드 이름이 비밀정보처럼 보일 때(`secret`, `signing-key`, `hmac`, `passphrase`, `api.key` 등. `cache.key`, `site-key`, `publishable-key`, `sort.key`는 제외)만 낮은 신뢰도("; inferred")로 보고하며 `server.port`나 `jwt.public-key`는 보고하지 않습니다. 단순한 `...password` 속성은 암호화 맥락(`jasypt.encryptor.password`, `server.ssl.key-store-password`, `trust-store-password`, `key-password`, 서명·암호화용 비밀번호)에서만 암호 키로 봅니다. `spring.datasource.password`, `spring.mail.password`, `spring.redis.password`는 여기서 보고하지 않으며, 기본값이 실제 자격 증명처럼 보이면 비밀정보 규칙(`PG-SECRET-002`)이 맡습니다. 끝이 단순한 `.key`인 속성도 메시지 번들이나 메시징 클라이언트 것(`app.i18n.message.key`, `kafka.producer.key`)이면 보고하지 않습니다. 다른 곳에서 덮어쓰는 변수나 final이 아닌 필드의 리터럴은 낮거나 중간 신뢰도로 보고합니다.
-- `PG-CRYPTO-003`(깨진 암호, 고정 IV, 약한 난수): DES, DESede, RC2, RC4, Blowfish, 비밀번호 기반 `PBEWith...And...DES`, 모드 없는 `AES`(JCA는 ECB로 처리), `ECB` 모드(`RSA/ECB/...`는 블록 모드가 아니므로 제외), 패딩 없는 RSA(`RSA/ECB/NoPadding`, `RSA/NONE/NoPadding`. 패딩 없는 RSA는 같은 입력에 같은 결과가 나오고 변조도 쉽습니다)를 쓰는 `Cipher.getInstance`와, `MD2withRSA`, `MD5withRSA`, `MD5withDSA`, `SHA1withRSA`, `SHA1withDSA`, `SHA1withECDSA`를 쓰는 `Signature.getInstance`(대소문자 무관, 리터럴이나 파일 안 상수, 중간 심각도), `KeyGenerator.getInstance`·`SecretKeyFactory.getInstance`·`SecretKeySpec`의 알고리즘에 쓰인 같은 약한 이름입니다. 고정 IV는 리터럴, 리터럴 배열, 모두 0인 배열, 상수로 만든 `new IvParameterSpec(...)`이나 `GCMParameterSpec`의 nonce입니다. 이후 채워지는 배열(`SecureRandom.nextBytes(iv)`, `in.read(iv)`)은 실행 시점 데이터로 보고 보고하지 않습니다. 리터럴이 아닌 `x`를 쓰는 `Cipher.getInstance(x)`는 보고하지 않습니다(매개변수, 메서드 결과, 환경 변수 값은 알 수 없음). 단 `x`가 약한 리터럴 기본값을 가진 설정값(`@Value("${cipher:DES}")`, `getProperty("cipher", "DES")`)에서 오면 "algorithm not fixed; inferred"로 낮은 신뢰도 보고합니다.
+- `PG-CRYPTO-001`(비밀번호의 약한 해시): `MessageDigest.getInstance("MD5" | "SHA-1" | "SHA")`(상수, `MessageDigestAlgorithms.MD5`, `DigestUtils.getDigest`를 거친 경우 포함), Guava `Hashing.md5()`·`Hashing.sha1()`, Commons Codec와 Spring의 `DigestUtils.md5Hex`·`sha1Hex`·`md5DigestAsHex` 등입니다.
+  <details>
+  <summary>나머지 보기</summary>
+
+  같은 호출 체인, 다이제스트 변수, 또는 매개변수를 해시하는 같은 파일의 헬퍼 메서드를 통해 비밀번호 이름의 값(`password`, `pwd`, `getPassword()` 등)이 해시될 때 보고합니다. 다른 값(ETag, 체크섬, 캐시 키)의 해시는 JavaScript, Go와 같이 보고하지 않습니다. 비밀번호 이름의 메서드나 클래스 안에 있지만 비밀번호 값이 보이지 않는 약한 해시는 낮은 신뢰도로 보고합니다. 더 이상 권장되지 않는 Spring 인코더 `StandardPasswordEncoder`, `LdapShaPasswordEncoder`, `MessageDigestPasswordEncoder`, `Md4PasswordEncoder`는 생성되는 곳에서 보고합니다.
+
+  </details>
+
+- `PG-CRYPTO-002`(하드코딩된 키·비밀정보): `new SecretKeySpec(...)`, `Keys.hmacShaKeyFor`, JJWT `signWith`·`setSigningKey`, Auth0 `Algorithm.HMAC256/384/512`, Nimbus `MACSigner`·`MACVerifier`, Shiro `setCipherKey`, `PBEKeySpec`에 전달되는 문자열 리터럴(`"...".getBytes()`, Kotlin `toByteArray()`), 리터럴 바이트 배열, 모두 0인 배열, 리터럴의 Base64·16진수 디코딩입니다.
+  <details>
+  <summary>나머지 보기</summary>
+
+  직접 전달하거나 파일 안의 `final` 상수, Kotlin `const val`, 한 번만 대입되는 지역 변수를 거쳐도 읽습니다. 리터럴 키는 높은 신뢰도입니다. `@Value("${jwt.secret:literal}")`(`${a:${B:literal}}` 같은 중첩 기본값 포함), `System.getProperty(name, "literal")`, `getOrDefault`, `Optional.orElse`, 삼항 연산자, Kotlin `?:`에서 오는 비어 있지 않은 리터럴 기본값은 설정이 없을 때 그 기본값이 쓰이므로 중간 신뢰도이며 evidence는 "default value in source"입니다. 빈 기본값이나 기본값이 없는 경우는 보고하지 않습니다. 키 API에 닿는 키 기본값은 설정이 없을 때 그 기본값이 곧 키이므로 중간 신뢰도이고, 약한 암호 알고리즘의 기본값은 환경마다 설정으로 덮어쓰는 것이 보통이고 변환 이름 자체는 비밀정보가 아니므로 낮은 신뢰도로 둡니다. 키 API에서 읽히지 않는 필드나 매개변수의 `@Value` 기본값은 속성 이름이나 필드 이름이 비밀정보처럼 보일 때(`secret`, `signing-key`, `hmac`, `passphrase`, `api.key` 등. `cache.key`, `site-key`, `publishable-key`, `sort.key`는 제외)만 낮은 신뢰도("; inferred")로 보고하며 `server.port`나 `jwt.public-key`는 보고하지 않습니다. 단순한 `...password` 속성은 암호화 맥락(`jasypt.encryptor.password`, `server.ssl.key-store-password`, `trust-store-password`, `key-password`, 서명·암호화용 비밀번호)에서만 암호 키로 봅니다. `spring.datasource.password`, `spring.mail.password`, `spring.redis.password`는 여기서 보고하지 않으며, 기본값이 실제 자격 증명처럼 보이면 비밀정보 규칙(`PG-SECRET-002`)이 맡습니다. 끝이 단순한 `.key`인 속성도 메시지 번들이나 메시징 클라이언트 것(`app.i18n.message.key`, `kafka.producer.key`)이면 보고하지 않습니다. 다른 곳에서 덮어쓰는 변수나 final이 아닌 필드의 리터럴은 낮거나 중간 신뢰도로 보고합니다.
+
+  </details>
+
+- `PG-CRYPTO-003`(깨진 암호, 고정 IV, 약한 난수): DES, DESede, RC2, RC4, Blowfish, 비밀번호 기반 `PBEWith...And...DES`, 모드 없는 `AES`(JCA는 ECB로 처리), `ECB` 모드(`RSA/ECB/...`는 블록 모드가 아니므로 제외), 패딩 없는 RSA(`RSA/ECB/NoPadding`, `RSA/NONE/NoPadding`. 패딩 없는 RSA는 같은 입력에 같은 결과가 나오고 변조도 쉽습니다)를 쓰는 `Cipher.getInstance`와, `MD2withRSA`, `MD5withRSA`, `MD5withDSA`, `SHA1withRSA`, `SHA1withDSA`, `SHA1withECDSA`를 쓰는 `Signature.getInstance`(대소문자 무관, 리터럴이나 파일 안 상수, 중간 심각도), `KeyGenerator.getInstance`·`SecretKeyFactory.getInstance`·`SecretKeySpec`의 알고리즘에 쓰인 같은 약한 이름입니다.
+  <details>
+  <summary>나머지 보기</summary>
+
+  고정 IV는 리터럴, 리터럴 배열, 모두 0인 배열, 상수로 만든 `new IvParameterSpec(...)`이나 `GCMParameterSpec`의 nonce입니다. 이후 채워지는 배열(`SecureRandom.nextBytes(iv)`, `in.read(iv)`)은 실행 시점 데이터로 보고 보고하지 않습니다. 리터럴이 아닌 `x`를 쓰는 `Cipher.getInstance(x)`는 보고하지 않습니다(매개변수, 메서드 결과, 환경 변수 값은 알 수 없음). 단 `x`가 약한 리터럴 기본값을 가진 설정값(`@Value("${cipher:DES}")`, `getProperty("cipher", "DES")`)에서 오면 "algorithm not fixed; inferred"로 낮은 신뢰도 보고합니다.
+
+  </details>
+
 - 약한 난수(역시 `PG-CRYPTO-003`): `new java.util.Random()`, `ThreadLocalRandom`, `Math.random()`, Kotlin `Random`, `RandomStringUtils.random*`, `RandomUtils`의 값은 키, IV, salt, 토큰, nonce 맥락에 닿을 때만 보고합니다. 암호화 API(`SecretKeySpec`, `IvParameterSpec`, `GCMParameterSpec`, `PBEKeySpec`의 salt, `Keys.hmacShaKeyFor`, `Algorithm.HMAC*`)에 직접, 또는 지역 변수나 `random.nextBytes(...)`로 채운 버퍼를 거쳐 닿으면 중간 신뢰도입니다. 이름이 token, key, IV, salt, nonce, OTP, CSRF, secret, reset code인 변수, 필드, setter, 반환 메서드에만 닿으면 낮은 신뢰도("; inferred")입니다. `SecureRandom`, `UUID.randomUUID()`, 요소 선택·지터·셔플에 쓴 난수는 보고하지 않습니다.
-- `PG-AUTH-001`(해시 없이 저장된 비밀번호): 비밀번호 이름의 값(`dto.getPassword()`, `req.password` 같은 요청 DTO의 필드나 getter, `@RequestParam`·`@RequestBody` 매개변수, `request.getParameter("password")`, `password`라는 이름의 지역 변수나 매개변수)이 `setPassword`, 생성자, `builder().password(...)`, Kotlin 프로퍼티 대입으로 엔티티에 들어가고 그 엔티티가 `save`, `saveAndFlush`, `persist`, `merge`, `insert` 등에 전달되는 경우, `updatePassword` 같은 저장소 메서드, `password` 컬럼에 쓰는 JDBC `INSERT`·`UPDATE`(`update(sql, ...)`, `PreparedStatement.setString`), 비밀번호 필드가 있는 같은 파일의 `@RequestBody` 엔티티를 그대로 저장하는 경우입니다. 메서드에 해시 호출(`passwordEncoder.encode`, `BCrypt.hashpw`, Argon2, `DigestUtils.sha256Hex` 등)이 있으면 보고하지 않습니다. 값을 요청에서 읽었으면 중간 신뢰도, 이름만 비밀번호이면 JavaScript와 같이 낮은 신뢰도("; inferred")입니다. `NoOpPasswordEncoder`는 평문 저장으로 보고합니다.
-- 한계: 프로시저 내부 분석입니다. 다른 메서드, 다른 파일, 주입된 빈에서 오는 키·알고리즘·비밀번호는 따라가지 않습니다. `User#setPassword` 안에서 해시하거나 `@PrePersist` 훅에서 해시하는 경우는 보지 못하므로 일반 비밀번호 매개변수는 낮은 신뢰도로만 보고합니다. Bouncy Castle, Google Tink, Jasypt, Apache Shiro의 암호화 API는 읽지 않으며, 감지된 라이브러리마다 `partial` `source:crypto:*` 영역이 추가되고, 익명 클래스·로컬 클래스·Kotlin 로컬 함수 안의 암호화 호출은 영역을 partial로 만듭니다. 익명 클래스 안의 약한 난수는 따라가지 않습니다. 보고하지 않으며, 그 클래스에 암호화 호출도 있을 때만 영역이 partial이 됩니다. `RSA/ECB/PKCS1Padding` 같은 약한 패딩(패딩 없는 RSA만 판단), 작은 키 크기, 인증서 검증, TLS 설정은 판단하지 않습니다.
+- `PG-AUTH-001`(해시 없이 저장된 비밀번호): 비밀번호 이름의 값(`dto.getPassword()`, `req.password` 같은 요청 DTO의 필드나 getter, `@RequestParam`·`@RequestBody` 매개변수, `request.getParameter("password")`, `password`라는 이름의 지역 변수나 매개변수)이 `setPassword`, 생성자, `builder().password(...)`, Kotlin 프로퍼티 대입으로 엔티티에 들어가고 그 엔티티가 `save`, `saveAndFlush`, `persist`, `merge`, `insert` 등에 전달되는 경우, `updatePassword` 같은 저장소 메서드, `password` 컬럼에 쓰는 JDBC `INSERT`·`UPDATE`(`update(sql, ...)`, `PreparedStatement.setString`), 비밀번호 필드가 있는 같은 파일의 `@RequestBody` 엔티티를 그대로 저장하는 경우입니다.
+  <details>
+  <summary>나머지 보기</summary>
+
+  메서드에 해시 호출(`passwordEncoder.encode`, `BCrypt.hashpw`, Argon2, `DigestUtils.sha256Hex` 등)이 있으면 보고하지 않습니다. 값을 요청에서 읽었으면 중간 신뢰도, 이름만 비밀번호이면 JavaScript와 같이 낮은 신뢰도("; inferred")입니다. `NoOpPasswordEncoder`는 평문 저장으로 보고합니다.
+
+  </details>
+
+- 한계: 프로시저 내부 분석입니다.
+  <details>
+  <summary>나머지 보기</summary>
+
+  다른 메서드, 다른 파일, 주입된 빈에서 오는 키·알고리즘·비밀번호는 따라가지 않습니다. `User#setPassword` 안에서 해시하거나 `@PrePersist` 훅에서 해시하는 경우는 보지 못하므로 일반 비밀번호 매개변수는 낮은 신뢰도로만 보고합니다. Bouncy Castle, Google Tink, Jasypt, Apache Shiro의 암호화 API는 읽지 않으며, 감지된 라이브러리마다 `partial` `source:crypto:*` 영역이 추가되고, 익명 클래스·로컬 클래스·Kotlin 로컬 함수 안의 암호화 호출은 영역을 partial로 만듭니다. 익명 클래스 안의 약한 난수는 따라가지 않습니다. 보고하지 않으며, 그 클래스에 암호화 호출도 있을 때만 영역이 partial이 됩니다. `RSA/ECB/PKCS1Padding` 같은 약한 패딩(패딩 없는 RSA만 판단), 작은 키 크기, 인증서 검증, TLS 설정은 판단하지 않습니다.
+
+  </details>
 
 Python은 두 범주만 다룹니다: **SQL 인젝션**(`PG-SQL-006`)과 **OS 명령 실행**(`PG-CMD-004`). XSS(Jinja2 `|safe`, `Markup`, `mark_safe`), SSRF, 경로 조작, 암호화, 설정 점검(`DEBUG`, `SECRET_KEY`)은 Python에서 아직 구현되지 않았습니다. coverage에는 `source:python:other-categories` 영역이 `not_tested`로 표시되므로, Python 결과에 문제가 없다고 나와도 그 범주에 대해서는 아무것도 알려 주지 않습니다. Django, Flask, FastAPI는 import와 `requirements*.txt`, `pyproject.toml`, `Pipfile`, `setup.py` / `setup.cfg`(텍스트로만 읽고 실행하지 않음)에서 감지해 `source:python` coverage 설명에 표시합니다. 두 규칙은 Java·Kotlin 규칙과 같은 방식의 분석을 씁니다. 한 파일의 한 함수 안에서만 따라가며 함수나 파일 사이의 데이터 흐름, 타입 해석은 보지 않습니다. 무엇을 보고하는지에 대한 원칙도 같습니다. 구문상 고정된 값만 보고하지 않으며, 그 밖의 값은 숨기지 않습니다. 안전하다고 추정만 하는 값은 낮은 신뢰도(최대 medium 심각도)로 낮추고 근거 끝에 `; inferred`를 붙입니다. 가드 원칙도 같습니다. 검사가 실패했을 때 코드가 빠져나가거나(`return`, `raise`, `continue`, `break`, `abort()`, `sys.exit()`), 사용 지점이 검사가 성립하는 분기 안일 때만 가드로 인정합니다. `rules list --language python`으로 확인할 수 있습니다. `PG-SQL-006`이 보는 것은 다음과 같습니다.
 
 - 싱크: DB-API `execute`, `executemany`, `executescript`(sqlite3, psycopg2/3, PyMySQL, mysqlclient, mysql-connector, pyodbc, cx_Oracle, asyncpg 등의 cursor, connection, session, engine), SQLAlchemy `text()`와 `literal_column()`(문자열을 만든 자리에서 보고하며 `session.execute(text(...))`는 두 번 보고하지 않음), `engine.execute(str)`와 `exec_driver_sql`, Django `.raw()`, `.extra()`(`select`, `where`, `order_by`, `tables`), `RawSQL`, `connection.cursor().execute`, `pandas.read_sql` / `read_sql_query`. 두 번째 인자의 매개변수(`cursor.execute("... WHERE id = %s", (x,))`, dict와 `:name`, `.raw(sql, [x])`, `.extra(where=[...], params=[...])`)는 값을 바인딩하므로 보고하지 않습니다.
-- 요청 입력: Flask `request.args/form/values/json/data/cookies/headers/files/view_args`와 `get_json()`, 웹 프레임워크를 import한 파일의 뷰(첫 매개변수가 `request`인 함수나 클래스 기반 뷰 메서드)에서 쓰는 Django `request.GET/POST/COOKIES/META/body/FILES`, DRF `request.data` / `query_params`, 라우트로 장식된 함수(`@app.route`, `@app.get`, `@router.post`, `@api_view`, `@action`)의 매개변수. `int`, `float`, `bool`, `UUID`, 날짜로 주석을 단 라우트 매개변수와 Flask `<int:id>` 변환기는 추정된 숫자로 봅니다. `Depends(...)` 매개변수와 프레임워크 객체(`Session`, `Response`)는 입력이 아닙니다. 명령줄 입력도 `command-line input`으로 보고합니다: `sys.argv`, `input()`, argparse `parse_args()` 결과, `click` 명령의 매개변수.
+- 요청 입력: Flask `request.args/form/values/json/data/cookies/headers/files/view_args`와 `get_json()`, 웹 프레임워크를 import한 파일의 뷰(첫 매개변수가 `request`인 함수나 클래스 기반 뷰 메서드)에서 쓰는 Django `request.GET/POST/COOKIES/META/body/FILES`, DRF `request.data` / `query_params`, 라우트로 장식된 함수(`@app.route`, `@app.get`, `@router.post`, `@api_view`, `@action`)의 매개변수.
+  <details>
+  <summary>나머지 보기</summary>
+
+  `int`, `float`, `bool`, `UUID`, 날짜로 주석을 단 라우트 매개변수와 Flask `<int:id>` 변환기는 추정된 숫자로 봅니다. `Depends(...)` 매개변수와 프레임워크 객체(`Session`, `Response`)는 입력이 아닙니다. 명령줄 입력도 `command-line input`으로 보고합니다: `sys.argv`, `input()`, argparse `parse_args()` 결과, `click` 명령의 매개변수.
+
+  </details>
+
 - 문자열 조립: `+`, `%`, `.format()`, f-string, `str.join`, `+=`, `list.append`를 지역 변수, 튜플, 클로저, 재할당을 거치며 따라갑니다. `%d`와 `{:d}`는 숫자만 받으므로 추정(inferred)으로 처리합니다.
 - 고정 문자열은 보고하지 않습니다: 리터럴, 고정 `text(...)` 뒤의 `.bindparams(...)`, 고정 값으로만 만든 f-string·`%`·`.format()`·연결, 그런 값을 한 번만 대입한 모듈 수준·클래스 수준 이름(`TABLE = "users"`, `self.TABLE`, `Repo.TABLE`), `",".join(["?"] * n)` 같은 반복, 리터럴 튜플에 대한 반복문.
 - 낮은 신뢰도로 낮춤(`; inferred`): 허용 목록 또는 형태 검사(`if col not in ALLOWED: abort(400)`, `col.isalnum()`, `re.fullmatch(...)`, `is_valid_*()` 호출, `isinstance(x, int)`, 형태 검사는 근거에 그렇게 표시), `int()`·`float()` 등 숫자 변환, 리터럴 dict 조회(`ORDERS[key]`, `ORDERS.get(key, "id")`, 호출자가 정한 기본값(`ORDERS.get(key, key)`)은 그 값 자체의 신뢰도를 유지), 다른 모듈에서 가져온 상수 이름, `psycopg2.sql.Identifier`, `cursor.mogrify()`. 도우미 함수의 결과(`value from build_sql(), not followed`)와 출처를 찾을 수 없는 조립 문자열(함수 자신의 매개변수)도 낮은 신뢰도입니다.
-- 한계: 분석은 함수 내부(intra-procedural)입니다. 반복문 본문이나 `if` 안에서 한 검사는 그 블록과 함께 끝나며(`if bad: continue`는 반복문 뒤가 아니라 본문의 나머지를 보호), `except`가 있는 `try` 안의 `raise`는 모든 핸들러가 함께 빠져나갈 때(`except E: raise`, `return`)를 빼고는 빠져나가는 것으로 보지 않습니다. `for ... else` 허용 목록 반복문은 정확히 이 모양일 때만 검사로 봅니다(본문이 `if x == item: break` 하나, `else`가 빠져나감, 목록이 상수). 메서드 체인 형태 검사는 체인이 `.`, `_`만 지우거나 대소문자만 바꿀 때 검사로 봅니다(`host.replace('.', '').isalnum()`, 맨 앞 `-`(`-rf`)가 통과하므로 `-`와 `strip()`은 제외). 그 밖의 체인, 다른 핸들러가 삼키는 재발생, 다른 탈출구가 있는 반복문은 높은 신뢰도로 남으며 한계로 문서화했습니다. `try` 본문에서 한 검사는 그 `except`와 `finally` 안에서는 유효하지 않고, `for ... else`나 `in` 검사의 목록은 리터럴로만 이루어져야 합니다. `.extra()`는 어떤 객체에서든 보고합니다(변수에 담은 쿼리셋이나 다른 파일에 정의된 쿼리셋이 흔하기 때문입니다). 같은 파일의 기반 클래스 없는 클래스 인스턴스만 Django 것이 아닌 것으로 보며, 그 경우 Django 프로젝트에서는 낮은 신뢰도로, 그 밖에서는 보고하지 않습니다. `.raw()`는 Django import나 매니페스트, SQL처럼 보이는 문자열, `objects` 매니저가 있을 때 보고합니다. 매개변수를 SQL 문자열 전체로 그대로 넘기는 경우(`def run(sql): cur.execute(sql)`)는 일부러 보고하지 않습니다. Python에는 선언된 타입이 없어 Java·Kotlin 방식(JDBC, Spring JDBC, JPA 타입으로 선언된 객체일 때만 낮은 신뢰도)을 적용할 수 없고, 이름만으로 추측하면 모든 래퍼 함수를 보고하게 되기 때문입니다. 명령에 들어가는 출처 불명 값은 낮은 신뢰도로 보고합니다. `conn.execute(**kw)`와 `text(**kw)`는 SQL이 매핑 안에 있어 보이지 않습니다. 매핑에 요청 입력이 있으면 낮은 신뢰도로 보고하고, 출처를 알 수 없는 매핑이면 영역을 `partial`로 표시합니다. 같은 함수 안에서 변수에 담아 부르는 람다(`run = lambda c: subprocess.run(c, shell=True); run(request.args['x'])`)는 호출 인자로 본문을 다시 평가합니다(람다당 최대 4번). 다시 대입될 수 있는 람다는 따라가지 않습니다. 다른 함수나 파일에서 온 값, 다른 메서드에서 설정한 `self.x`, 재할당되는 전역 변수는 따라가지 않습니다. 객체는 타입이 아니라 이름과 import로 알아봅니다. 이름이 `c`인 cursor는 SQL처럼 보이는 문자열이 있어야 합니다. Peewee, Pony, Tortoise ORM, Records 등 자체 raw SQL API는 분석하지 않으며, 감지될 때마다 `partial` `source:orm:*` 영역이 추가됩니다. `getattr(...)(...)`, `__import__(...)` 호출과 `os`·`subprocess` 별표 import는 대상을 가리므로, 해당 영역이 `partial`이 되고 파일을 알려 줍니다. Python 파일은 매 스캔마다 다시 분석합니다(증분 스캔에서 결과를 재사용하지 않음).
+- 한계: 분석은 함수 내부(intra-procedural)입니다.
+  <details>
+  <summary>나머지 보기</summary>
+
+  반복문 본문이나 `if` 안에서 한 검사는 그 블록과 함께 끝나며(`if bad: continue`는 반복문 뒤가 아니라 본문의 나머지를 보호), `except`가 있는 `try` 안의 `raise`는 모든 핸들러가 함께 빠져나갈 때(`except E: raise`, `return`)를 빼고는 빠져나가는 것으로 보지 않습니다. `for ... else` 허용 목록 반복문은 정확히 이 모양일 때만 검사로 봅니다(본문이 `if x == item: break` 하나, `else`가 빠져나감, 목록이 상수). 메서드 체인 형태 검사는 체인이 `.`, `_`만 지우거나 대소문자만 바꿀 때 검사로 봅니다(`host.replace('.', '').isalnum()`, 맨 앞 `-`(`-rf`)가 통과하므로 `-`와 `strip()`은 제외). 그 밖의 체인, 다른 핸들러가 삼키는 재발생, 다른 탈출구가 있는 반복문은 높은 신뢰도로 남으며 한계로 문서화했습니다. `try` 본문에서 한 검사는 그 `except`와 `finally` 안에서는 유효하지 않고, `for ... else`나 `in` 검사의 목록은 리터럴로만 이루어져야 합니다. `.extra()`는 어떤 객체에서든 보고합니다(변수에 담은 쿼리셋이나 다른 파일에 정의된 쿼리셋이 흔하기 때문입니다). 같은 파일의 기반 클래스 없는 클래스 인스턴스만 Django 것이 아닌 것으로 보며, 그 경우 Django 프로젝트에서는 낮은 신뢰도로, 그 밖에서는 보고하지 않습니다. `.raw()`는 Django import나 매니페스트, SQL처럼 보이는 문자열, `objects` 매니저가 있을 때 보고합니다. 매개변수를 SQL 문자열 전체로 그대로 넘기는 경우(`def run(sql): cur.execute(sql)`)는 일부러 보고하지 않습니다. Python에는 선언된 타입이 없어 Java·Kotlin 방식(JDBC, Spring JDBC, JPA 타입으로 선언된 객체일 때만 낮은 신뢰도)을 적용할 수 없고, 이름만으로 추측하면 모든 래퍼 함수를 보고하게 되기 때문입니다. 명령에 들어가는 출처 불명 값은 낮은 신뢰도로 보고합니다. `conn.execute(**kw)`와 `text(**kw)`는 SQL이 매핑 안에 있어 보이지 않습니다. 매핑에 요청 입력이 있으면 낮은 신뢰도로 보고하고, 출처를 알 수 없는 매핑이면 영역을 `partial`로 표시합니다. 같은 함수 안에서 변수에 담아 부르는 람다(`run = lambda c: subprocess.run(c, shell=True); run(request.args['x'])`)는 호출 인자로 본문을 다시 평가합니다(람다당 최대 4번). 다시 대입될 수 있는 람다는 따라가지 않습니다. 다른 함수나 파일에서 온 값, 다른 메서드에서 설정한 `self.x`, 재할당되는 전역 변수는 따라가지 않습니다. 객체는 타입이 아니라 이름과 import로 알아봅니다. 이름이 `c`인 cursor는 SQL처럼 보이는 문자열이 있어야 합니다. Peewee, Pony, Tortoise ORM, Records 등 자체 raw SQL API는 분석하지 않으며, 감지될 때마다 `partial` `source:orm:*` 영역이 추가됩니다. `getattr(...)(...)`, `__import__(...)` 호출과 `os`·`subprocess` 별표 import는 대상을 가리므로, 해당 영역이 `partial`이 되고 파일을 알려 줍니다. Python 파일은 매 스캔마다 다시 분석합니다(증분 스캔에서 결과를 재사용하지 않음).
+
+  </details>
 
 `PG-CMD-004`(OS 명령 실행)가 보는 것은 다음과 같습니다.
 
@@ -712,13 +879,36 @@ PHP는 두 범주만 다룹니다: **SQL 인젝션**(`PG-SQL-007`), **OS 명령 
 
 - `PG-SQL-007` 싱크: `mysqli_query`, `mysqli_real_query`, `mysqli_multi_query`, `mysql_query`, `pg_query`; 데이터베이스 핸들(`$pdo`, `$mysqli`, `$conn`, `$this->db`처럼 이름 붙인 변수·프로퍼티, `PDO`/`mysqli` 객체나 매개변수, 또는 문자열이 SQL처럼 보이는 모든 수신자)의 `->query`, `->exec`, `->prepare`, `->real_query`, `->multi_query`; Laravel `DB::raw`, `DB::select`/`statement`/`unprepared`/`insert`/`update`/`delete`(`DB::connection()->...` 포함)와 `whereRaw`, `orWhereRaw`, `selectRaw`, `orderByRaw`, `havingRaw`, `groupByRaw`, `fromRaw`; Doctrine `createQuery`, `createNativeQuery`, 그리고 커넥션의 `executeQuery`, `executeStatement`, `fetchAssociative` 등 `fetch*` 호출.
 - 문자열 만들기: `.` 연결, `.=`, 큰따옴표 보간(`"$x"`, `"{$x['k']}"`), heredoc, `sprintf`/`vsprintf`, `implode`를 지역 변수, 재대입, 분기, 반복문을 거쳐 따라갑니다. 플레이스홀더와 바인딩된 매개변수(`prepare('... = ?')`, `DB::select('... = ?', [$x])`, `whereRaw('a = ?', [$x])`, Doctrine `setParameter`)는 안전합니다. 이미 만들어진 문자열을 `prepare`하는 것은 보고합니다.
-- `PG-CMD-005` 싱크: `exec`, `system`, `shell_exec`, `passthru`, `popen`, `proc_open`, `pcntl_exec`, 백틱 연산자, Symfony `Process::fromShellCommandline`과 `new Process("...")`(문자열 형태), Laravel `Process::run("...")`. 요청 데이터가 든 문자열은 critical입니다. 프로그램이 상수인 배열 명령(`proc_open([...])`, `new Process([...])`, `Process::run([...])`)은 셸을 시작하지 않지만, 인자에 든 요청 입력은 여전히 옵션으로 읽힙니다(인자 주입). 이 경우 medium 심각도와 medium 신뢰도로 보고하고, 옵션 구분자(`--`, `--end-of-options`) 뒤에 있거나 요청 입력과 이어지지 않는 값은 low 심각도와 low 신뢰도로 보고합니다. 셸 래퍼(`['sh', '-c', $script]`)이거나 프로그램 자체가 데이터에서 오면 critical이고, 모두 상수인 배열은 보고하지 않습니다. 출처가 확인되지 않은 값(매개변수, 알 수 없는 변수)이 그대로 명령에 들어가면 낮은 신뢰도로 보고합니다("callers not followed"). SQL은 매개변수를 그대로 넘기는 경우를 보고하지 않습니다.
+- `PG-CMD-005` 싱크: `exec`, `system`, `shell_exec`, `passthru`, `popen`, `proc_open`, `pcntl_exec`, 백틱 연산자, Symfony `Process::fromShellCommandline`과 `new Process("...")`(문자열 형태), Laravel `Process::run("...")`.
+  <details>
+  <summary>나머지 보기</summary>
+
+  요청 데이터가 든 문자열은 critical입니다. 프로그램이 상수인 배열 명령(`proc_open([...])`, `new Process([...])`, `Process::run([...])`)은 셸을 시작하지 않지만, 인자에 든 요청 입력은 여전히 옵션으로 읽힙니다(인자 주입). 이 경우 medium 심각도와 medium 신뢰도로 보고하고, 옵션 구분자(`--`, `--end-of-options`) 뒤에 있거나 요청 입력과 이어지지 않는 값은 low 심각도와 low 신뢰도로 보고합니다. 셸 래퍼(`['sh', '-c', $script]`)이거나 프로그램 자체가 데이터에서 오면 critical이고, 모두 상수인 배열은 보고하지 않습니다. 출처가 확인되지 않은 값(매개변수, 알 수 없는 변수)이 그대로 명령에 들어가면 낮은 신뢰도로 보고합니다("callers not followed"). SQL은 매개변수를 그대로 넘기는 경우를 보고하지 않습니다.
+
+  </details>
+
 - 요청 입력: `$_GET`, `$_POST`, `$_REQUEST`, `$_COOKIE`, `$_FILES`, 클라이언트가 정하는 `$_SERVER` 키(`HTTP_*`, `REQUEST_URI`, `QUERY_STRING`, `PHP_SELF`, `PATH_INFO`), `php://input`, `filter_input`, `getallheaders()`, 요청 객체(`Request` 타입 매개변수 또는 `$request`라는 이름, `request()`, `Request` 파사드, `$this->request`)의 `input`, `get`, `query`, `all`, `post`, `header`, `cookie`, `route`와 프로퍼티 접근. 변수에 담았다가 나중에 쓰면 "via variable"로 보고합니다.
 - 고정된 텍스트는 보고하지 않습니다: 리터럴, 리터럴로만 만든 상수(같은 파일의 `const`, `define`, 클래스 `const`, enum case), `intval`, `floatval`, `(int)`, `(float)`, `(bool)` 캐스트, 그런 값들의 `match`, 삼항, `??`.
-- 낮은 신뢰도(`; inferred`)로 낮추는 경우: `mysqli_real_escape_string`, `addslashes`, `pg_escape_*`, `esc_sql`, PDO `quote()`, `escapeshellarg`/`escapeshellcmd`(숫자, 식별자, 옵션처럼 보이는 값에는 충분하지 않음), `sprintf`의 숫자 변환, 숫자·다이제스트 함수, `urlencode`, 고정 배열 조회, 리터럴로 초기화되고 클래스 안에서 다시 대입되지 않는 private 프로퍼티, 다른 파일의 상수 스타일 이름, 가드를 통과한 값. 가드는 실패했을 때 빠져나가거나(`return`, `throw`, `exit`/`die`, `abort()`, `continue`, `break`, `check($x) or die()`) 사용 부분이 성공 분기 안에 있을 때만 인정합니다: `in_array`, `ctype_*`, `is_numeric`, `is_int`, `isset($allowed[$x])`, `array_key_exists`, 앵커가 있는 `preg_match('/^...$/')`, 정수·실수·불리언·IP 필터의 `filter_var`, `=== '리터럴'`, `validate*`/`check*` 함수 이름. 빠져나가지 않는 검사, 다른 변수에 대한 검사, 실패 분기는 아무것도 낮추지 않습니다.
-- 한계: 분석은 프로시저 내부(intra-procedural)입니다. 헬퍼(같은 파일이나 다른 파일의 함수·메서드)가 돌려준 값은 따라가지 않습니다. 그런 값이 들어간 조립 문자열은 낮은 신뢰도로 보고하고, 헬퍼가 돌려준 값을 그대로 넘기는 경우는 "value from helper(), not followed; inferred"로 보고합니다. SQL에서는 매개변수를 그대로 넘기는 경우 텍스트를 어떻게 만들었는지 알 수 없으므로 보고하지 않습니다(명령에 출처 불명 값이 그대로 들어가면 낮은 신뢰도로 보고합니다). `array_map`, `array_walk`, `array_filter`, `usort`에 리터럴 명령 콜백을 주면 싱크로 검사하고, 리터럴이 아닌 콜백에 데이터를 넘기면 해당 영역을 `partial`로 만듭니다. 클로저와 화살표 함수는 각각 하나의 함수로 분석하며, 같은 함수 안에서 변수에 담아 부르는 클로저(`$f = fn($x) => ...; $f($_GET['a'])`, `call_user_func`와 `array_map`을 거친 경우도 포함)는 호출 인자로 본문을 다시 평가합니다(클로저당 최대 4번). 그래서 요청 입력이 클로저 안의 싱크까지 전달되고 이 호출만으로는 영역이 `partial`이 되지 않습니다. 다른 값을 담을 수 있는 변수나 매개변수로 받은 클로저는 여전히 `partial`입니다. `abort_unless($ok, 403)`와 `abort_if(!$ok, 403)`는 `$ok`가 허용 목록·검증 검사일 때 뒤따르는 코드의 검사로 봅니다(반대 조건이나 다른 변수의 검사는 아닙니다). 명령 배열에 요청 입력을 덧붙이면(`$args[] = $_POST['x']`, `array_push`) 출처를 유지합니다: 인자 주입으로 중간 신뢰도이며, 프로그램 위치에 요청 입력이 오면 critical입니다. `call_user_func('system', ...)`, `call_user_func_array('exec', [...])`, `$f = 'exec'; $f(...)`(리터럴 하나를 담은 변수)는 해석해서 직접 호출처럼 검사합니다. 그 밖에 변수나 계산된 이름으로 호출하면서(`$fn(...)`, `$object->$method(...)`, `call_user_func($name, ...)`) 상수가 아닌 데이터를 넘기는 호출은 SQL이나 명령 싱크에 닿을 수 있지만 따라가지 않으며 해당 영역을 `partial`로 만듭니다. `$wpdb->prefix`는 "WordPress table prefix"로 낮추고, `$wpdb`는 `->query`, `->prepare`, `get_results`, `get_row`, `get_var`, `get_col`을 평가하지만 `insert`, `update`, `delete`, `replace`는 평가하지 않습니다. Doctrine `QueryBuilder`는 `createQueryBuilder()`로 만들었거나 Doctrine의 `QueryBuilder` 타입으로 선언한 객체의 `->where`, `->andWhere`, `->orWhere`, `->having`, `->andHaving`, `->orHaving`만 평가합니다(조립했거나 요청에서 온 조건은 싱크이고, `$qb->expr()` 도우미는 요청 입력이 들어갈 때만 낮은 신뢰도로 보고하며, 바인딩 매개변수와 배열 형태 조건은 싱크가 아님). 그 밖의 객체에 쓴 `->where`는 판단하지 않으며(요청 입력으로 만든 조건이면 영역을 `partial`로 표시), 나머지 빌더 메서드(`select`, `orderBy`, `groupBy`, `join`)는 평가하지 않습니다. 바깥 변수를 바꾸는 클로저(`use (&$x)`, 참조 매개변수, `global`, 프로퍼티 쓰기)는 따라가지 않으므로 그 호출은 여전히 영역을 `partial`로 만듭니다. RedBeanPHP, Laminas/Zend Db, Yii DAO, CakePHP database, Medoo, Amp process, Spatie shell은 분석하지 않으며, 감지된 라이브러리마다 `partial` 상태의 `source:orm:*` 또는 `source:process:*` 영역이 추가됩니다. PHP 파일은 매 스캔마다 다시 분석합니다(결과를 캐시하지 않습니다).
+- 낮은 신뢰도(`; inferred`)로 낮추는 경우: `mysqli_real_escape_string`, `addslashes`, `pg_escape_*`, `esc_sql`, PDO `quote()`, `escapeshellarg`/`escapeshellcmd`(숫자, 식별자, 옵션처럼 보이는 값에는 충분하지 않음), `sprintf`의 숫자 변환, 숫자·다이제스트 함수, `urlencode`, 고정 배열 조회, 리터럴로 초기화되고 클래스 안에서 다시 대입되지 않는 private 프로퍼티, 다른 파일의 상수 스타일 이름, 가드를 통과한 값.
+  <details>
+  <summary>나머지 보기</summary>
+
+  가드는 실패했을 때 빠져나가거나(`return`, `throw`, `exit`/`die`, `abort()`, `continue`, `break`, `check($x) or die()`) 사용 부분이 성공 분기 안에 있을 때만 인정합니다: `in_array`, `ctype_*`, `is_numeric`, `is_int`, `isset($allowed[$x])`, `array_key_exists`, 앵커가 있는 `preg_match('/^...$/')`, 정수·실수·불리언·IP 필터의 `filter_var`, `=== '리터럴'`, `validate*`/`check*` 함수 이름. 빠져나가지 않는 검사, 다른 변수에 대한 검사, 실패 분기는 아무것도 낮추지 않습니다.
+
+  </details>
+
+- 한계: 분석은 프로시저 내부(intra-procedural)입니다.
+  <details>
+  <summary>나머지 보기</summary>
+
+  헬퍼(같은 파일이나 다른 파일의 함수·메서드)가 돌려준 값은 따라가지 않습니다. 그런 값이 들어간 조립 문자열은 낮은 신뢰도로 보고하고, 헬퍼가 돌려준 값을 그대로 넘기는 경우는 "value from helper(), not followed; inferred"로 보고합니다. SQL에서는 매개변수를 그대로 넘기는 경우 텍스트를 어떻게 만들었는지 알 수 없으므로 보고하지 않습니다(명령에 출처 불명 값이 그대로 들어가면 낮은 신뢰도로 보고합니다). `array_map`, `array_walk`, `array_filter`, `usort`에 리터럴 명령 콜백을 주면 싱크로 검사하고, 리터럴이 아닌 콜백에 데이터를 넘기면 해당 영역을 `partial`로 만듭니다. 클로저와 화살표 함수는 각각 하나의 함수로 분석하며, 같은 함수 안에서 변수에 담아 부르는 클로저(`$f = fn($x) => ...; $f($_GET['a'])`, `call_user_func`와 `array_map`을 거친 경우도 포함)는 호출 인자로 본문을 다시 평가합니다(클로저당 최대 4번). 그래서 요청 입력이 클로저 안의 싱크까지 전달되고 이 호출만으로는 영역이 `partial`이 되지 않습니다. 다른 값을 담을 수 있는 변수나 매개변수로 받은 클로저는 여전히 `partial`입니다. `abort_unless($ok, 403)`와 `abort_if(!$ok, 403)`는 `$ok`가 허용 목록·검증 검사일 때 뒤따르는 코드의 검사로 봅니다(반대 조건이나 다른 변수의 검사는 아닙니다). 명령 배열에 요청 입력을 덧붙이면(`$args[] = $_POST['x']`, `array_push`) 출처를 유지합니다: 인자 주입으로 중간 신뢰도이며, 프로그램 위치에 요청 입력이 오면 critical입니다. `call_user_func('system', ...)`, `call_user_func_array('exec', [...])`, `$f = 'exec'; $f(...)`(리터럴 하나를 담은 변수)는 해석해서 직접 호출처럼 검사합니다. 그 밖에 변수나 계산된 이름으로 호출하면서(`$fn(...)`, `$object->$method(...)`, `call_user_func($name, ...)`) 상수가 아닌 데이터를 넘기는 호출은 SQL이나 명령 싱크에 닿을 수 있지만 따라가지 않으며 해당 영역을 `partial`로 만듭니다. `$wpdb->prefix`는 "WordPress table prefix"로 낮추고, `$wpdb`는 `->query`, `->prepare`, `get_results`, `get_row`, `get_var`, `get_col`을 평가하지만 `insert`, `update`, `delete`, `replace`는 평가하지 않습니다. Doctrine `QueryBuilder`는 `createQueryBuilder()`로 만들었거나 Doctrine의 `QueryBuilder` 타입으로 선언한 객체의 `->where`, `->andWhere`, `->orWhere`, `->having`, `->andHaving`, `->orHaving`만 평가합니다(조립했거나 요청에서 온 조건은 싱크이고, `$qb->expr()` 도우미는 요청 입력이 들어갈 때만 낮은 신뢰도로 보고하며, 바인딩 매개변수와 배열 형태 조건은 싱크가 아님). 그 밖의 객체에 쓴 `->where`는 판단하지 않으며(요청 입력으로 만든 조건이면 영역을 `partial`로 표시), 나머지 빌더 메서드(`select`, `orderBy`, `groupBy`, `join`)는 평가하지 않습니다. 바깥 변수를 바꾸는 클로저(`use (&$x)`, 참조 매개변수, `global`, 프로퍼티 쓰기)는 따라가지 않으므로 그 호출은 여전히 영역을 `partial`로 만듭니다. RedBeanPHP, Laminas/Zend Db, Yii DAO, CakePHP database, Medoo, Amp process, Spatie shell은 분석하지 않으며, 감지된 라이브러리마다 `partial` 상태의 `source:orm:*` 또는 `source:process:*` 영역이 추가됩니다. PHP 파일은 매 스캔마다 다시 분석합니다(결과를 캐시하지 않습니다).
+
+  </details>
 
 ## 코드 기반 분석
+
+<details>
+<summary>자세히 보기</summary>
 
 PGARD는 취약점 데이터베이스를 포함하지 않으며, 검사는 이를 내려받거나 조회하지 않습니다. 발견 항목은 코드 자체(현재 파일의 쿼리문, 서버 코드, 설정, Git 이력의 비밀정보, 확인한 로컬 HTTP 서비스의 응답)와, npm과 Go lockfile에 대해서는 `pgard advisories update`로 **직접 내려받은 OSV 데이터와의 버전 비교**로 결정됩니다.
 
@@ -730,7 +920,12 @@ PGARD는 취약점 데이터베이스를 포함하지 않으며, 검사는 이�
 
 선택한 모든 영역이 끝까지 실행된 검사는 `completed`를 보고하고 종료 코드 0으로 끝납니다. 종료 코드 4는 선택한 coverage 일부가 실제로 빠졌다는 뜻입니다. 예를 들어 웹 대상을 확인하지 못했거나 이력 검사가 한도에 도달한 경우입니다. 그래서 npm이나 Go lockfile이 있는데 내려받은 OSV 데이터가 없는 저장소도 종료 코드 4로 끝납니다(`deps:*` 영역이 `not_tested`, 오래된 데이터는 `partial`). `pgard advisories update`를 한 번 실행하면 해결되고, `pgard doctor`가 데이터가 오래되었다고 알리면 다시 실행하세요.
 
+</details>
+
 ## 로컬 웹 검사
+
+<details>
+<summary>자세히 보기</summary>
 
 `scan web`, `scan all`, 대시보드는 사용자가 확인한 웹 서비스만 검사합니다.
 
@@ -750,7 +945,12 @@ PGARD는 취약점 데이터베이스를 포함하지 않으며, 검사는 이�
 
 잘못 만들어진 애플리케이션은 `GET` 요청에도 상태가 바뀔 수 있습니다. PGARD는 검사에 부작용이 없다고 보장할 수 없습니다.
 
+</details>
+
 ## Git 이력 검사
+
+<details>
+<summary>자세히 보기</summary>
 
 `scan history`는 `HEAD`에서 추적 중인 파일과 최근 커밋 1,000개(first-parent만이 아닌 도달 가능한 모든 커밋)의 변경을 60초 한도 안에서 읽습니다. 1 MiB를 넘는 blob, 내용을 64 MiB 읽은 뒤 건너뛴 blob, 시간 초과가 있으면 그 영역은 설명과 함께 `partial`입니다. 바이너리 파일은 비밀정보를 검사하지 않으며 설명에 그 개수를 표시합니다. 비밀정보 값은 메모리에서만 비교하며 발견 항목·보고서에 넣지 않습니다.
 
@@ -769,7 +969,12 @@ PGARD는 취약점 데이터베이스를 포함하지 않으며, 검사는 이�
 
 PGARD는 현재 파일에 비밀정보나 `.env` 파일이 더 이상 없다는 것을 보일 수 있을 때만 "삭제됨(removed)"이라고 합니다. 그 전에 `git grep -F`로 현재 커밋을 검색하며(값은 인자가 아닌 stdin으로 전달), 이 검색은 PGARD가 직접 읽지 않은 파일(너무 크거나, 읽기 한도를 넘었거나, 바이너리)도 다룹니다. `git grep`이 검색하지 못하는 UTF-16 텍스트 파일은 디코딩해 메모리에서 검색합니다. 파일을 읽지 못했거나 검색이 끝나지 않는 등 현재 상태를 확정할 수 없으면, 삭제되었다고 하는 대신 값이나 파일이 아직 남아 있는지 **확인할 수 없었다**(could not be checked)고 표시합니다.
 
+</details>
+
 ## 프로젝트 설정 파일
+
+<details>
+<summary>자세히 보기</summary>
 
 프로젝트는 Git 루트에 선택적으로 `pgard.config.json`을 둘 수 있습니다. (예외: `pgard precommit`은 커밋될 버전인 Git 인덱스의 사본을 읽습니다. [커밋 전 검사](#커밋-전-검사pgard-precommit) 참고.) 제외 경로와 테스트 디렉터리를 지정하고 suppression 목록을 담습니다. PGARD가 할 수 있는 일을 바꾸는 수단이 **아닙니다**. 권한 확인, 호스트, 포트, 네트워크 대상, 규칙 심각도는 설정할 수 없고, 아래에 없는 키는 모두 거부됩니다. 이 파일은 검사 대상 저장소의 일부이므로 PGARD는 신뢰할 수 없는 데이터로 다룹니다. 읽기 전용으로 읽고, 실행하지 않으며, 심볼릭 링크를 따라가지 않고, 64 KiB로 제한합니다. 운영체제에 `O_NOFOLLOW`가 있으면(macOS, Linux) 파일을 여는 도중 바꿔치기된 링크는 open 자체가 거부합니다. 그런 플래그가 없는 Windows에서는 열린 파일이 검사한 바로 그 파일(같은 장치와 파일 ID)이어야 하며, 아니면 설정을 거부합니다. Git 루트의 설정 파일만 읽으며 하위 디렉터리의 `pgard.config.json`은 무시합니다. PGARD는 작업 트리의 파일을 읽습니다. 추적되지 않거나 수정된 파일이어도 마찬가지이며 `HEAD`는 참조하지 않습니다.
 
@@ -808,11 +1013,16 @@ PGARD는 현재 파일에 비밀정보나 `.env` 파일이 더 이상 없다는 
 
 **잘못된 파일은 발견 항목을 숨기지 않습니다.** `pgard.config.json`이 유효하지 않으면(알 수 없는 키, 중복 키, 너무 큼, 심볼릭 링크 등) 검사는 설정이 전혀 없는 것처럼 그대로 실행됩니다. 유효한 부분도 포함해 아무것도 제외하지 않습니다. `source:config` coverage 영역은 처음 몇 가지 문제와 함께 `partial`이 되고, 터미널에 눈에 띄는 줄이 나오며, 종료 코드는 4입니다. 파일을 고치거나 삭제하면 `completed`가 됩니다.
 
+</details>
+
 ## 결과와 보고서
 
 터미널 결과는 심각도 차트, `파일:줄` 또는 URL이 붙은 발견 항목(확정·의심·정보), 가려진 근거, 가이드, 영역별 coverage를 보여 줍니다.
 
 ### 터미널 결과 화면
+
+<details>
+<summary>터미널 결과 화면 보기</summary>
 
 터미널에서 `pgard scan`은 발견 항목을 먼저, 요약을 마지막에 출력합니다. 그래서 숫자와 다음 단계가 화면 아래에 남고 위로 밀려 사라지지 않습니다.
 
@@ -830,7 +1040,12 @@ PGARD는 현재 파일에 비밀정보나 `.env` 파일이 더 이상 없다는 
 
 표준 매핑 현황은 네 가지 상태만 씁니다: 규칙 실행됨(`rules ran`), 규칙 일부 실행(`rules partial`), 실행 안 됨(`not run`), 규칙 없음(`no rules`). 항목에 매핑된 PGARD 규칙이 이번 검사에서 실행되었는지를 나타낼 뿐 "안전"이나 "모두 다룸"이라는 뜻이 아니며, 표에 초록색은 쓰지 않습니다.
 
+</details>
+
 ### 패널 화면
+
+<details>
+<summary>패널 화면 보기</summary>
 
 터미널에서 실행한 모든 `pgard scan`(대화형 메뉴로 시작한 스캔 포함)은 끝난 스캔 위에 읽기 전용 화면을 엽니다. 간단한 텍스트 결과(주 화면에 그대로 남으며 Esc로 돌아옵니다)를 출력하고 결과를 저장한 다음에 열립니다. 보고서 저장 같은 후속 질문은 화면을 닫은 뒤에만 합니다. 완료·부분 완료된 스캔 뒤에(실패한 스캔은 보여 줄 것이 적어 제외) `PGARD_PANELS=off`(대소문자 무관하게 `0`, `false`, `no`도 가능)가 아니면 자동으로 열리며, 알 수 없는 값이면 stderr에 한 줄 안내를 내고 켠 채로 둡니다. 자동화: `CI`가 비어 있지 않고 `0`·`false`도 아닌 값일 때, `GITHUB_ACTIONS`, `BUILDKITE`, `TF_BUILD`, `JENKINS_URL` 중 하나가 설정되어 있을 때, `TERM=dumb`일 때는 저절로 열리지 않으며 `pgard baseline set --from-current`에서도 열리지 않습니다. `--panels`는 그래도 엽니다(전체 화면을 그릴 수 없는 `TERM=dumb`는 제외하며 stderr에 안내가 나갑니다). 명시적인 `PGARD_PANELS=on`도 마찬가지입니다. **가상 터미널은 있지만 키를 누르는 사람이 없는 곳(`script`, `expect`, VS Code 작업, `docker run -it`, 일부 CI 래퍼)에서 `pgard scan`을 실행한다면 `PGARD_PANELS=off`를 설정하세요.** 그렇지 않으면 화면이 키 입력을 기다립니다. Ctrl+D와 닫힌 터미널은 Esc처럼 화면을 닫습니다. `--panels`는 `PGARD_PANELS=off`여도 엽니다. stdin과 stdout이 모두 터미널이 아니면, 그리고 `--format json`, `sarif`에서는 절대 열리지 않습니다. 화면 자체가 실패하면 터미널을 되돌리고 stderr에 한 줄 안내를 내며 스캔의 종료 코드는 그대로입니다. 차단된 스캔에 `--panels`를 쓰면 열지 않고 이유를 stderr에 알립니다. 네트워크 요청을 하지 않고 아무것도 바꾸지 않습니다. 패널은 다섯 개이며 Tab, Shift+Tab, 왼쪽/오른쪽으로 전환합니다.
 
@@ -844,7 +1059,12 @@ PGARD는 현재 파일에 비밀정보나 `.env` 파일이 더 이상 없다는 
 
 테스트와 버그 보고용 비대화형 경로가 있습니다. `PGARD_PANELS_ONCE=1 pgard scan --panels`는 텍스트 결과 뒤에 화면 제어 코드도, 키 입력도 없는 일반 텍스트 한 프레임을 출력하며 크기는 `COLUMNS`와 `LINES`(기본 80x24)로 정합니다. 지원되는 인터페이스는 아닙니다.
 
+</details>
+
 ### 표준 coverage와 규칙 통계
+
+<details>
+<summary>표준 범위와 규칙 통계 보기</summary>
 
 결과는 어떤 규칙이 실행되었는지, 그리고 그 규칙이 어떤 표준 항목에 연결되는지 알려 줍니다. 두 정보는 JSON 결과(`ruleStats`, `standardsCoverage`, 스키마 1.1)에 들어 있고, 터미널 결과의 끝에 간단한 요약이 붙습니다. 아래는 Java 파일 하나가 있는 작은 TypeScript 프로젝트(code와 history 범위)의 예시이며, 여기서는 각 줄을 앞의 200자까지만 보여 줍니다.
 
@@ -872,17 +1092,29 @@ Standards coverage (OWASP Top 10 2025)
 
 터미널 요약은 OWASP 분류마다 한 줄과 CWE Top 25 개수를 보여 줍니다. 항목별 자세한 내용과 규칙 통계는 `--format json`으로 확인하세요. 이전에 저장된 결과(스키마 1.0)에는 두 필드가 없으며 이전과 같이 읽힙니다. 이 경우 터미널에는 표준 섹션이 나타나지 않습니다. 보고서와 대시보드는 지도와 통계도 보여 줍니다([보고서와 대시보드의 규칙 상세, 표준, 통계](#보고서와-대시보드의-규칙-상세-표준-통계) 참고). 웹 스캐너를 주입하는 실행기는 웹 규칙 목록(`webRules`)도 함께 넘겨야 하며, 그렇지 않으면 `runScan`이 실행을 거부합니다.
 
+</details>
+
 ### 보고서와 대시보드의 규칙 상세, 표준, 통계
 
 HTML·PDF 보고서와 대시보드는 터미널과 같은 정보에 더해 다음을 보여 줍니다.
 
-- **발견 항목별:** 규칙이 연결된 표준(OWASP Top 10 2025, CWE, 규칙이 SEI CERT Java 규칙에 연결된 경우 그 규칙)을 각각 공식 페이지 링크로 보여 주고, 규칙의 취약한 코드와 안전한 코드 예시를 보여 줍니다. 발견 항목의 영향·권장 조치는 이미 선택한 언어의 규칙 근거·조치 문구이므로, 발견 항목이 규칙 기본값과 다른 자체 문구를 가진 경우에만 규칙의 일반 문구를 덧붙여 둘이 모순되지 않게 합니다. 예시는 텍스트로 표시되는 코드 블록이며(HTML에서는 이스케이프, React에서는 일반 텍스트), HTML 보고서와 대시보드에서는 접힌 `<details>` 구역에 들어 있습니다. HTML 보고서에서는 예시와 규칙의 일반 문구가 규칙마다 첫 발견 항목에 한 번만 나오며(그 항목이 링크 대상), 같은 규칙의 이후 발견 항목에는 그곳으로 가는 한 줄 링크가 붙어, 한 규칙의 발견 항목이 많아도 보고서가 커지지 않습니다. PDF에서는 각 발견 항목에 "부록 B 참고"라고 표시됩니다. 링크는 `rel="noopener noreferrer"`로 새 탭에서 열리며, 보고서에는 스크립트가 없고 대시보드의 CSP는 그대로입니다. CWE id를 통해서만 연결된 CERT 규칙에는 `(CWE-89 경유)`처럼 표시합니다.
+- **발견 항목별:** 규칙이 연결된 표준(OWASP Top 10 2025, CWE, 규칙이 SEI CERT Java 규칙에 연결된 경우 그 규칙)을 각각 공식 페이지 링크로 보여 주고, 규칙의 취약한 코드와 안전한 코드 예시를 보여 줍니다.
+  <details>
+  <summary>나머지 보기</summary>
+
+  발견 항목의 영향·권장 조치는 이미 선택한 언어의 규칙 근거·조치 문구이므로, 발견 항목이 규칙 기본값과 다른 자체 문구를 가진 경우에만 규칙의 일반 문구를 덧붙여 둘이 모순되지 않게 합니다. 예시는 텍스트로 표시되는 코드 블록이며(HTML에서는 이스케이프, React에서는 일반 텍스트), HTML 보고서와 대시보드에서는 접힌 `<details>` 구역에 들어 있습니다. HTML 보고서에서는 예시와 규칙의 일반 문구가 규칙마다 첫 발견 항목에 한 번만 나오며(그 항목이 링크 대상), 같은 규칙의 이후 발견 항목에는 그곳으로 가는 한 줄 링크가 붙어, 한 규칙의 발견 항목이 많아도 보고서가 커지지 않습니다. PDF에서는 각 발견 항목에 "부록 B 참고"라고 표시됩니다. 링크는 `rel="noopener noreferrer"`로 새 탭에서 열리며, 보고서에는 스크립트가 없고 대시보드의 CSP는 그대로입니다. CWE id를 통해서만 연결된 CERT 규칙에는 `(CWE-89 경유)`처럼 표시합니다.
+
+  </details>
+
 - **검사별:** **표준 매핑 현황**(OWASP Top 10 2025 분류마다 한 행에 상태, `breadth`, 규칙, 이유를 보여 주고 CWE Top 25는 접힌 목록)과 **규칙 통계** 표(규칙, 영역, 살펴본 대상, 발견 항목, 상태, HTML에서는 접힘). 현황은 터미널과 같은 상태와 문구 원칙을 따릅니다. `규칙 실행됨`은 안전하다는 뜻도 전부 다뤘다는 뜻도 아니며 초록색은 쓰지 않습니다. 억제·기준선 개수는 요약 줄과 그 위의 안내에 그대로 있습니다.
 - **PDF 구성.** PDF는 접을 수 없으므로 발견 항목을 짧게 유지합니다. 각 발견 항목에는 표준 id가 클릭 가능한 링크로 나옵니다. 규칙 통계, CWE Top 25 목록, 예시(발견 항목마다가 아니라 규칙마다 한 번), 표준의 전체 URL(인쇄본에도 남도록)은 발견 항목 뒤의 부록 A~C에 있습니다.
 - **이전 결과.** 스키마 1.0으로 저장된 결과에는 `ruleStats`와 `standardsCoverage`가 없으며, 보고서와 대시보드는 두 구역 대신 짧은 안내를 보여 주고 오류를 내지 않습니다. 규칙 상세에는 규칙 카탈로그가 필요합니다. CLI와 대시보드는 항상 넘기며, `ruleTexts` 없이 만든 보고서는 이 정보 없이 발견 항목만 보여 줍니다.
 - **라이선스.** 표준의 식별자, 제목, 링크만 보여 주고 본문은 보여 주지 않습니다. 보고서 하단과 표준 패널에 [NOTICE.md](NOTICE.md)가 요구하는 출처 표기가 있습니다. OWASP Top 10:2025는 CC BY-SA 4.0, CWE는 MITRE CWE 이용 약관, SEI CERT는 CC BY 4.0이며 Carnegie Mellon University나 SEI의 보증을 받지 않았습니다.
 
 ### SEI CERT Java 매핑 (Java, Kotlin)
+
+<details>
+<summary>SEI CERT Java 매핑 보기</summary>
 
 Java 또는 Kotlin에 적용되는 모든 규칙은 같은 약점을 다루는 SEI CERT Oracle Coding Standard for Java 규칙에 **직접** 연결되거나, 직접 대응하는 규칙이 없다고 명시합니다. id와 규칙-CWE 표는 번들 데이터(SEI `secure-coding-standards` 커밋 `72e8a32`, 2026-10-26 수집, CC BY 4.0)에서 가져옵니다. SEI가 규칙이 아니라 권고(recommendation)로만 두는 항목(예: MSC61-J)은 연결하지 않습니다.
 
@@ -900,7 +1132,12 @@ Java 또는 Kotlin에 적용되는 모든 규칙은 같은 약점을 다루는 S
 - **표시되는 곳.** `pgard rules list`(Java·Kotlin 규칙마다 CERT 줄, `--lang`으로 영어·한국어), 터미널 결과와 패널 화면, JSON 결과(`references.cert`), SARIF(규칙 태그 `CERT-Java-<id>`, 규칙 도움말, 결과의 `properties.pgard.certJava`), HTML·PDF 보고서와 대시보드. 모두 영어와 한국어로 제공합니다.
 - **준수(compliance) 주장이 아닙니다.** 링크는 CERT 표준의 관련 규칙을 가리킬 뿐입니다. PGARD는 자체 규칙이 탐지하는 약점만 확인하며 CERT 표준의 준수 여부는 확인하지 않습니다. "직접 대응하는 CERT 규칙 없음"은 그 표준에 해당 약점을 다루는 규칙이 없다는 뜻이지 코드가 괜찮다는 뜻이 아닙니다. SEI도 자신의 CWE 표가 "SEI CERT가 검증하지 않았다"고 밝힙니다.
 
+</details>
+
 ### 규칙 문구의 언어
+
+<details>
+<summary>규칙 문구 언어 선택 방식 보기</summary>
 
 규칙 제목, 영향 설명, 조치 설명을 한국어나 영어로 볼 수 있습니다. 언어는 `--lang en|ko`, 환경 변수 `PGARD_LANG`(`en` 또는 `ko`), 시스템 로케일(`LC_ALL`, `LC_MESSAGES`, `LANG` 중 먼저 값이 있는 것이 결정하며 `ko`로 시작하면 한국어, 보통 이 변수가 없는 Windows에서는 런타임 로케일 사용), 마지막으로 영어 순서로 정해집니다. 값은 대소문자를 구분하지 않습니다(`KO`도 가능). `--lang`, `--report-lang`, `PGARD_LANG`에 잘못된 값을 주면 사용법 오류(종료 코드 2)이며, 언어 옵션이 있는 명령(`scan`, `rules list`, 메뉴)에서는 이 경우가 모두 사용법 오류입니다. `doctor`, `login`, `logout`은 `--lang` 옵션이 없지만 `PGARD_LANG`과 시스템 로케일을 똑같이 읽으며, `PGARD_LANG` 값이 잘못되어도 멈추지 않고 stderr에 한 줄을 출력한 뒤 시스템 언어를 사용합니다. `project verify`, `dashboard`, `advisories update`, `history clear`, `baseline`은 영어로 유지됩니다.
 
@@ -910,6 +1147,8 @@ Java 또는 Kotlin에 적용되는 모든 규칙은 같은 약점을 다루는 S
 - **JSON 출력**(`--format json`)과 저장된 결과는 바뀌지 않으며 항상 영어입니다.
 - **발견 항목 고유 문구:** 일부 발견 항목은 규칙 기본 문구 대신 자체 문구를 가집니다(예: 커밋된 의존성 디렉터리의 권장 조치). 이 문구는 영어 그대로 표시되며 규칙 기본 문구가 그 옆에 함께 표시되지는 않습니다. 의존성 발견 항목(`PG-DEP-001`)은 규칙의 기본 문구(번역됨)를 쓰며, 패키지·버전·권고 ID·범위는 그대로 표시되는 근거(evidence)에 들어 있습니다.
 
+</details>
+
 ### 그룹화와 접기
 
 발견 항목은 심각도(critical, high, medium, low, info) 순, 같으면 확정 → 의심 → 정보 순, 그다음 위치 순으로 정렬됩니다. 같은 규칙과 원인의 항목은 한 그룹이 됩니다. 제목에 위치 개수가 표시되고 줄에는 최대 3개의 위치가 나옵니다(`src/db.ts:10, src/db.ts:30, src/orders.ts:7 and 2 more`). 근거는 모든 항목이 같을 때 그대로 보여 주고, 다르면 `Evidence: varies by location`이라고 표시합니다. 결과에는 원인 문장이 없고(줄이 포함된 fingerprint만 있음) "같은 원인"은 규칙, 제목, 심각도, 상태, 신뢰도, 위치 종류, context가 같다는 뜻입니다.
@@ -917,6 +1156,9 @@ Java 또는 Kotlin에 적용되는 모든 규칙은 같은 약점을 다루는 S
 테스트·fixture·vendored 코드의 심각도가 낮은 발견 항목(medium, low, info. critical·high는 세지 않음)이 5개(상수 `COLLAPSE_THRESHOLD`)를 넘으면 CLI는 그 목록 대신 요약을 보여 줍니다. 개수, context별·규칙별 개수, 심각도, 전체를 보는 방법이 포함됩니다. 정확히 5개면 그대로 나열합니다. critical·high 항목과 내 코드의 발견 항목은 이 형식에서 절대 접지 않으며, 테스트·vendored 구역의 제목은 그 구역의 발견 항목 전체 수를 셉니다. (간단한 터미널 목록은 대신 테스트·vendored 구역마다 critical·high 그룹을 최대 5개까지, 그리고 모든 `PG-SECRET-*` 그룹을 보여 주고 나머지는 `+N more`로 셉니다.) `--all-findings`를 쓰거나 HTML 보고서(`--report html --output-dir <dir>`)를 보면 전부 볼 수 있습니다. 상단에는 테스트 코드의 critical·high 개수가 표시되고(예: `plus 8 in test or fixture code (1 critical, 2 high)`) 상태별 개수도 표시됩니다(`Findings (6): 1 confirmed, 5 suspected (needs review)`). 터미널이 아니거나 `NO_COLOR`가 설정되어 있으면 색 없는 같은 텍스트가 출력됩니다.
 
 ### 억제(suppressions)
+
+<details>
+<summary>억제 설정 상세 보기</summary>
 
 `pgard.config.json`의 `suppressions` 목록은 검토를 마친 오탐이나 감수하기로 한 발견 항목을 표시합니다. 억제는 발견 항목을 **어디에 나열할지만 바꾸며, 항목의 존재는 바꾸지 않습니다**. 설정 파일은 검사 대상 저장소의 일부이므로 신뢰하지 않습니다. 억제가 하는 모든 일은 화면에 드러나며, 권한 확인, 상태, 종료 코드는 바꿀 수 없습니다.
 
@@ -931,7 +1173,12 @@ Java 또는 Kotlin에 적용되는 모든 규칙은 같은 약점을 다루는 S
 - **상태와 종료 코드는 그대로입니다.** 전체 상태는 발견 항목이 아니라 coverage에서 나오므로 억제로 `partial` 검사를 `completed`로 만들 수 없습니다. 유효하지 않은 설정 파일은 `exclude`처럼 억제도 전혀 적용하지 않습니다.
 - **비교.** 억제된 발견 항목도 "Since the last scan"과 기준선에서 다른 항목처럼 짝지어집니다(식별 방식은 억제 여부를 보지 않습니다). 그래서 항목을 억제해도 "no longer reported"로 읽히지 않습니다.
 
+</details>
+
 ### 기준선(baseline)
+
+<details>
+<summary>기준선 상세 보기</summary>
 
 기준선은 이 저장소의 검사 중 기준으로 삼기로 한 검사입니다. 이후 검사는 기준선과 맞는 발견 항목을 `In baseline (N)` 그룹으로 묶고 새 항목을 강조합니다. 기준선은 발견 항목을 숨기지 않습니다. 개수는 항상 표시되며 상태와 종료 코드는 바뀌지 않습니다.
 
@@ -952,7 +1199,12 @@ pgard baseline clear
 - **끄기.** `pgard scan --no-store`와 `PGARD_NO_STORE=1`은 기준선을 읽지도 적용하지도 않습니다(모든 발견 항목이 평소처럼 나열됩니다). `PGARD_NO_STORE=1`이면 `baseline` 명령은 실행을 거부합니다(종료 코드 2). 대시보드 검사는 저장소를 읽지 않으므로 대시보드는 기준선을 적용하지 않습니다.
 - **`pgard history clear`는 기준선도 삭제합니다**(`--all`, `--repo owner/name`. 메시지에 몇 개인지 나옵니다). 기준선은 저장된 검사 데이터이며, 남겨 두면 전부 지우라고 한 뒤에도 발견 항목을 계속 묶게 됩니다.
 
+</details>
+
 ### 수정 제안
+
+<details>
+<summary>수정 제안 상세 보기</summary>
 
 두 규칙에 한해 PGARD는 발견 항목을 어떻게 고칠 수 있는지 코드 diff로 보여 줍니다. **diff를 적용하지 않으며 사용자의 파일에 쓰지 않습니다.** 검토용 제안이며, 컴파일되는지, 코드의 동작이 유지되는지, 문제 전체가 해결되는지는 PGARD가 확인하지 **않았습니다**(예를 들어 Secure 쿠키는 평문 HTTP로는 전송되지 않으므로 로컬 개발에 영향이 있습니다). 판단은 사람이 합니다.
 
@@ -965,7 +1217,12 @@ pgard baseline clear
 - **비밀 없음, 크기 제한, 결정적.** diff에는 지운 줄 하나와 추가한 줄 하나만 있고 문맥 줄이 없어 수정 주변의 소스 텍스트는 복사되지 않습니다. 각 수정기는 표시된 줄 전체를 엄격한 패턴에 맞춰 보고, 패턴이 잡아낸 조각(식별자, 숫자, 쿠키 옵션 이름, 위에 적은 몇 가지 고정 옵션 문자열)으로 새 줄을 만듭니다. 줄의 나머지(16진수나 바이트 배열 키, 문자열, 주석)는 diff에 들어갈 수 없고, 다른 내용이 있는 줄은 안내만 합니다. 두 줄 모두 PGARD의 비밀·경로 가리기를 거쳐도 그대로여야 하며, 아니면 diff를 만들지 않습니다. diff는 최대 2,000자이고, 같은 소스는 같은 diff를 만들며, PGARD는 파일을 읽기 전용으로만 읽습니다(실행하지 않음). `\n`/`\r\n` 외의 줄바꿈(U+2028 등)이 있는 파일은 줄 번호를 믿을 수 없어 안내만 합니다.
 - **검증되지 않음.** `Finding.fix.confidence`는 표시된 코드의 의미가 유지된다고 PGARD가 얼마나 확신하는지를 뜻하며 안전을 보장하지 않습니다. 모든 diff를 검토하고 빌드·테스트한 뒤 커밋하세요.
 
+</details>
+
 ### SARIF 출력
+
+<details>
+<summary>SARIF 상세 보기</summary>
 
 `pgard scan --format sarif > pgard.sarif`는 가려진 결과를 [SARIF 2.1.0](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html) 형식으로 stdout에 출력합니다(진행 상황과 안내는 stderr, 종료 코드는 그대로). 파일로 저장하려면 stdout을 리다이렉트하세요. SARIF용 출력 파일 옵션은 없으며 `--report`/`--output-dir`는 여전히 HTML과 PDF 보고서만 씁니다. **PGARD는 아무것도 업로드하지 않습니다.** 파일을 GitHub이나 IDE로 보내는 것은 사용자의 몫입니다.
 
@@ -993,7 +1250,12 @@ pgard scan --format sarif > pgard.sarif && \
 - **실행되지 않은 영역.** `partial` 또는 `not_tested` 영역마다 `runs[0].invocations[0].toolExecutionNotifications`에 `warning`이 하나씩 들어갑니다. `executionSuccessful`은 스캔이 blocked나 failed이거나 요청한 영역 중 하나라도 `partial` 또는 `not_tested`이면(예: 확인된 대상 없이 `scan web`) `false`이며, 이때 `error` 알림도 추가됩니다. GitHub는 `executionSuccessful: false`인 파일을 거부할 것으로 예상됩니다(GitHub 문서에는 없으며, 종료 코드가 주된 안전장치입니다). 선택하지 않은 영역은 나열하지 않습니다. 다른 도구는 이 알림을 보여 줄 수 있지만 GitHub는 보여 주지 않습니다.
 - **가림 처리.** 텍스트는 JSON 출력과 똑같이 가려지며 비밀 값은 나타나지 않습니다.
 
+</details>
+
 ### 저장된 결과
+
+<details>
+<summary>저장되는 결과 상세 보기</summary>
 
 `pgard scan`은 이후 작업에서 검사를 비교할 수 있도록 끝난 결과를 보관합니다. 아무것도 남기지 않던 MVP와 달라진 점입니다. 지금은 CLI 검사만 저장합니다. 대시보드는 결과를 여전히 메모리에만 두고 종료하면 버리며, `project verify`는 저장하지 않습니다.
 
@@ -1013,7 +1275,12 @@ pgard scan --format sarif > pgard.sarif && \
 - **끄기와 삭제.** `--no-store`나 `PGARD_NO_STORE=1`이면 아무것도 저장하지 않습니다([기준선](#기준선baseline)도 무시합니다). `pgard history clear --all`은 기준선과 프로젝트 선택기의 `web/` 폴더를 포함해 전부(`--repo owner/name`은 한 저장소)를 삭제합니다. 직접 지우려면 저장 폴더 전체가 아니라 그 안의 `repos` 폴더(`pgard/repos`)를 지우세요. 전체 `pgard` 폴더는 PGARD의 다른 데이터와 함께 쓸 수 있습니다.
 - **advisory 데이터는 별도입니다.** `pgard advisories update`는 공개 OSV 취약점 데이터를 같은 앱 데이터 폴더의 `advisories/osv/`에 저장합니다(약 5 MB. 검사 결과가 아니며 `pgard history clear`로 지워지지 않고 `--no-store`의 영향도 받지 않습니다). 사용자가 직접 실행하는 이 명령만 기록하며, OSV 내보내기 호스트에서 내려받을 뿐 아무것도 업로드하지 않습니다. [개인정보와 네트워크 통신](#개인정보와-네트워크-통신) 참고.
 
+</details>
+
 ### 증분 검사
+
+<details>
+<summary>증분 스캔 상세 보기</summary>
 
 기본적으로 `pgard scan`은 이 저장소에 마지막으로 저장된 검사를 바탕으로 하므로, 큰 저장소의 두 번째 검사는 바뀐 부분만 봅니다. 무슨 일이 있었는지는 결과가 알려 줍니다(스키마 1.2의 `incremental` 필드와 요약의 한 줄: **증분 검사: 파일 3개 다시 검사, 1997개 재사용 (검사 1a2b3c4d 기준)** 또는 **전체 검사: <사유>**). `pgard scan --full`은 모든 것을 다시 검사합니다. 웹 검사는 증분이 아니며 항상 실시간으로 실행합니다.
 
@@ -1024,6 +1291,8 @@ pgard scan --format sarif > pgard.sarif && \
 - **coverage는 정직하게 유지합니다.** coverage 설명은 어느 검사에서 파일이나 커밋 몇 개를 재사용했는지 알려 줍니다. 재사용한 발견 항목은 저장된 검사가 알던 내용 그대로이며, 오래된 값이 될 수 있는 변경을 넘어서는 재사용하지 않습니다.
 - **무엇을 저장하나.** 결과와 같은 파일에, 분석한 각 소스 파일의 SHA-256, 가려진 발견 항목(결과가 이미 담는 문구), 프로젝트 전체 검사에 필요한 몇 가지 정보(import, 라우트 줄)를 함께 보관합니다. 소스 텍스트, 비밀정보 값, 절대 경로는 없습니다. 이 데이터는 작업을 건너뛰는 데만 쓰이고 검사할 때마다 실제 파일과 대조합니다. 파일이 너무 커지거나(8 MiB, 소스 파일 약 18,000개) 결과와 같은 검사를 통과하지 못하면 결과만 저장하고, 다음 검사는 전체 검사가 됩니다.
 - **측정.** TypeScript 파일 2,000개와 커밋 301개가 있는 저장소에서 파일 하나가 바뀐 경우 증분 검사 약 0.36초, 전체 검사 약 2.3초입니다(방법은 풀 리퀘스트 참고).
+
+</details>
 
 ### 테스트·fixture 코드의 발견 항목
 
@@ -1080,6 +1349,9 @@ device 코드가 필요하면 대시보드는 **Open the GitHub sign-in page** �
 
 ### 프로젝트 고르기: pgard web
 
+<details>
+<summary>자세히 보기</summary>
+
 `pgard dashboard`는 현재 디렉터리의 프로젝트에 고정됩니다. `pgard web`은 **프로젝트 없이** 로컬 페이지를 시작하고 브라우저에서 폴더를 고르게 합니다. 터미널에서는 아무것도 묻지 않습니다. macOS, Linux, Windows에서 동작합니다(Windows의 폴더 선택 창은 Windows PowerShell의 것이며, 폴더 규칙은 소유자·쓰기 비트 대신 Windows 경로 검사를 씁니다).
 
 **간단한 화면**(`pgard web`이 여는 화면):
@@ -1098,6 +1370,8 @@ coverage, 표준, 규칙, 내보내기, **전체 대시보드**(Git 기록, 로�
 
 `pgard web`은 `--no-store`(`PGARD_NO_STORE=1`도 같음. 선택기의 파일을 읽지도 쓰지도 않으므로 최근 목록과 저장된 검색 폴더가 없으며, 설정되어 있는 동안 `pgard web scope add`와 `remove`는 거부됨), `--no-browser`, `--no-open`, `--print-url`을 받습니다([대시보드](#대시보드)처럼 페이지를 브라우저로 열고 터미널에는 한 번만 쓰는 링크를 가려서 보여 줍니다). 페이지는 127.0.0.1에서만 열리고, 폴더 선택 창, 붙여 넣은 경로, 코드만 검사를 포함한 모든 경로에 같은 세션 비밀값, `Host`, `Origin`, 교차 사이트 확인과 엄격한 콘텐츠 보안 정책이 적용됩니다. 브라우저는 찾은 문제만 받으며 짧게 가린 코드 조각 외의 파일 내용은 받지 않습니다. `pgard dashboard`는 모든 `/api/picker/*` 요청에 `409 fixed_project`로 답합니다. 설계와 위협 모델은 [`docs/WEB_PROJECT_PICKER_DESIGN.ko.md`](docs/WEB_PROJECT_PICKER_DESIGN.ko.md)에 있습니다.
 
+</details>
+
 ### 대시보드 보호 방식
 
 - `127.0.0.1`의 빈 포트에만 바인딩합니다.
@@ -1112,9 +1386,23 @@ coverage, 표준, 규칙, 내보내기, **전체 대시보드**(Git 기록, 로�
 
 - 코드, Git 이력, 검사 결과는 사용자 컴퓨터에서 처리되며 어디에도 업로드되지 않습니다. `pgard scan`의 결과는 `--no-store`나 `PGARD_NO_STORE=1`로 끄지 않는 한 앱 데이터 폴더에 보관되고 `pgard history clear --all`로 삭제합니다([저장된 결과](#저장된-결과) 참고). `pgard web`은 검색 폴더와 최근 프로젝트 목록도 절대 경로로 그곳에 두며, 로컬 전용이고 같은 명령으로 지워집니다. 대시보드의 결과는 메모리에만 있고 대시보드가 끝나면 버려집니다. 내보낸 보고서는 사용자가 고른 위치에 저장됩니다.
 - GitHub 로그인은 파일이 아닌 OS 키체인에 저장되며 브라우저로 보내지 않습니다. 키체인이 없으면 메모리에만 보관합니다. [저장된 로그인](#저장된-로그인os-키체인) 참고.
-- 검사(의존성 검사 포함), `pgard sbom`, 그리고 `pgard advisories update`를 제외한 모든 명령이 연결하는 곳은 GitHub뿐이며, 코드·lockfile 내용·결과는 누구에게도 보내지 않습니다. device flow 로그인(및 저장된 로그인 갱신)과, 권한 확인에 필요한 메타데이터(저장소의 GitHub remote 소유자/이름, 사용자 신원, App 설치, 조직 멤버십(조직 저장소인 경우), 접근 권한, 기여)를 읽는 GitHub API 호출입니다. 기여를 확인하기 위해 로컬 커밋의 SHA를 GitHub에 보냅니다(검증된 owner일 때는 로컬 이력이 기본 브랜치와 커밋을 공유하는지 확인하는 데만 사용). `pgard doctor`는 `github.com`, `api.github.com`, OSV 호스트의 연결 가능 여부도 확인합니다(각각 토큰도 저장소 데이터도 없는 인증 없는 `HEAD` 요청). 프록시 환경은 [회사 네트워크와 프록시](#회사-네트워크와-프록시)를 참고하세요.
+- 검사(의존성 검사 포함), `pgard sbom`, 그리고 `pgard advisories update`를 제외한 모든 명령이 연결하는 곳은 GitHub뿐이며, 코드·lockfile 내용·결과는 누구에게도 보내지 않습니다.
+  <details>
+  <summary>나머지 보기</summary>
+
+  device flow 로그인(및 저장된 로그인 갱신)과, 권한 확인에 필요한 메타데이터(저장소의 GitHub remote 소유자/이름, 사용자 신원, App 설치, 조직 멤버십(조직 저장소인 경우), 접근 권한, 기여)를 읽는 GitHub API 호출입니다. 기여를 확인하기 위해 로컬 커밋의 SHA를 GitHub에 보냅니다(검증된 owner일 때는 로컬 이력이 기본 브랜치와 커밋을 공유하는지 확인하는 데만 사용). `pgard doctor`는 `github.com`, `api.github.com`, OSV 호스트의 연결 가능 여부도 확인합니다(각각 토큰도 저장소 데이터도 없는 인증 없는 `HEAD` 요청). 프록시 환경은 [회사 네트워크와 프록시](#회사-네트워크와-프록시)를 참고하세요.
+
+  </details>
+
 - 권한 확인을 통과한 뒤, PGARD는 서비스의 정체를 보여 주기 위해 `127.0.0.1`에서 발견한 각 열린 포트에 `GET /`를 한 번 보냅니다. 이후 웹 검사는 사용자가 확인한 서비스에만 요청을 보냅니다.
-- 그 밖의 유일한 대상은 OSV 내보내기 호스트 `osv-vulnerabilities.storage.googleapis.com`([osv.dev](https://osv.dev/)의 공식 버킷)이며, 사용자가 `pgard advisories update`를 직접 실행할 때만 연결합니다. https 일반 `GET` 요청으로 공개 취약점 데이터를 내려받습니다(작성 시점 기준 npm 약 220 MB, Go 약 13 MB). 아무것도 업로드하지 않습니다. 패키지 이름, lockfile 내용, 프로젝트·사용자 데이터, GitHub 로그인을 보내지 않습니다. 호스트는 고정되어 있어 다른 호스트, 평문 http, 그 호스트에서 벗어나는 리디렉션은 거부하며, 크기와 시간 제한이 있습니다. 검사는 이 다운로드를 시작하지 않고 패키지별로 OSV를 조회하지도 않으며, `pgard doctor`와 대시보드는 로컬 사본의 상태(있음 또는 없음, 나이, 오래됨 여부, 데이터 버전, 저장 위치)만 읽습니다. 데이터는 사용자 데이터 디렉터리(macOS `~/Library/Application Support/pgard`, Linux `$XDG_DATA_HOME/pgard` 또는 `~/.local/share/pgard`, Windows `%LOCALAPPDATA%\pgard`)의 `advisories/osv/`에 저장되며, 그 폴더를 지우면 제거됩니다. 업데이트하는 동안 저장 위치 옆에 약 220 MB의 임시 공간이 필요하며(업데이트가 끝나면 삭제됨), 저장되는 결과는 약 5 MB입니다.
+- 그 밖의 유일한 대상은 OSV 내보내기 호스트 `osv-vulnerabilities.storage.googleapis.com`([osv.dev](https://osv.dev/)의 공식 버킷)이며, 사용자가 `pgard advisories update`를 직접 실행할 때만 연결합니다.
+  <details>
+  <summary>나머지 보기</summary>
+
+  https 일반 `GET` 요청으로 공개 취약점 데이터를 내려받습니다(작성 시점 기준 npm 약 220 MB, Go 약 13 MB). 아무것도 업로드하지 않습니다. 패키지 이름, lockfile 내용, 프로젝트·사용자 데이터, GitHub 로그인을 보내지 않습니다. 호스트는 고정되어 있어 다른 호스트, 평문 http, 그 호스트에서 벗어나는 리디렉션은 거부하며, 크기와 시간 제한이 있습니다. 검사는 이 다운로드를 시작하지 않고 패키지별로 OSV를 조회하지도 않으며, `pgard doctor`와 대시보드는 로컬 사본의 상태(있음 또는 없음, 나이, 오래됨 여부, 데이터 버전, 저장 위치)만 읽습니다. 데이터는 사용자 데이터 디렉터리(macOS `~/Library/Application Support/pgard`, Linux `$XDG_DATA_HOME/pgard` 또는 `~/.local/share/pgard`, Windows `%LOCALAPPDATA%\pgard`)의 `advisories/osv/`에 저장되며, 그 폴더를 지우면 제거됩니다. 업데이트하는 동안 저장 위치 옆에 약 220 MB의 임시 공간이 필요하며(업데이트가 끝나면 삭제됨), 저장되는 결과는 약 5 MB입니다.
+
+  </details>
+
 - OSV 다운로드에는 대조할 공식 체크섬이 없습니다. PGARD는 압축 파일의 SHA-256, 크기, 출처 URL, 시각을 기록하지만, 무결성은 고정된 호스트에 대한 HTTPS 신뢰(처음 받을 때 신뢰)에 의존합니다. zip과 레코드별 CRC-32 검사는 손상·잘림을 찾을 뿐 변조나 진위를 확인하지는 않습니다. 버킷은 Google이 운영하므로, 다른 다운로드와 마찬가지로 요청한 IP 주소와 요청 시각을 알 수 있습니다.
 - PGARD는 취약점 데이터베이스를 포함하지 않습니다. 검사는 npm과 Go lockfile 버전을, 사용자가 내려받은 OSV 데이터와 이 컴퓨터에서 오프라인으로 대조합니다. 그 데이터가 없으면 의존성 영역은 검사하지 않음으로 보고됩니다. 검사 뒤 대시보드의 Coverage 화면에는 `pgard doctor`와 같은 advisory 데이터 상태가 표시되며(저장 폴더는 홈 디렉터리를 `~`로 표시), 대시보드는 아무것도 내려받지 않습니다.
 
@@ -1146,8 +1434,22 @@ coverage, 표준, 규칙, 내보내기, **전체 대시보드**(Git 기록, 로�
 - 검증된 owner가 아닌 사용자의 기여는 보수적으로 확인합니다. co-author trailer와 서명 없는 직접 push는 기여로 인정하지 않으므로, 커밋을 공동 작성만 했거나 서명 없이 push한 협력자는 본인의 pull request가 merge되거나 서명된 커밋을 push할 때까지 기여에서 차단됩니다.
 - 대시보드의 규칙 문구는 한국어와 영어를 지원합니다. 검사에서 오는 근거, 권한 확인 이유, coverage 설명은 영어로만 표시되며 내보낸 보고서의 제목과 안내문도 영어입니다.
 - 탐지는 완전하지 않습니다. 발견 항목이 없다고 프로젝트가 안전한 것은 아닙니다. 실제 저장소에서 잰 재현율은 [`tests/measure/RESULTS-REAL.md`](tests/measure/RESULTS-REAL.md)에 있습니다.
-- JavaScript 휴리스틱 한계(#302): import 없이 브라우저 전역으로 쓴 `DOMPurify.sanitize`는 sanitizer로 믿지 않으므로 해당 발견 항목이 그대로 남습니다. 어디에도 전달되지 않는 하드코딩 비밀 상수(`const JWT_SECRET = "..."`, Go의 `const signingKey`)는 소스 규칙이 아니라 비밀정보 규칙만 보고합니다. 알려진 라우터가 아닌 대상(예: 다른 모듈에서 가져온 라우터)에 등록된 라우트는 검사하지 못하므로 `source:heuristics`가 개수와 함께 부분 결과로 표시됩니다. `const { post } = app` 같은 구조 분해는 라우트로 인식하지 못합니다. CSRF 플러그인을 `fastify.register`로 등록했거나 csrf 옵션 없이 `lusca`를 쓰면, 실제로는 보호하지 않아도 보호 장치로 간주합니다. 프로젝트에 요청 제한 라이브러리가 있지만 어떤 라우트에 적용된 것이 보이지 않으면, 낮춰서 보고하는 `PG-BRUTE-001`은 프로젝트당 하나의 발견 항목이며 루트 `package.json`에 붙습니다(루트 매니페스트가 없으면 첫 라우트의 파일). 그래서 억제 설정은 규칙 ID와 경로로 맞춰지므로, `package.json`에 건 억제는 그 프로젝트에서 낮춰 보고한 보호 없는 라우트 발견 항목을 모두 숨기고, baseline을 쓰면 보호 없는 라우트가 새로 생겨도 개수만 늘어납니다.
-- JWT 키와 Go 오염 추적(#271, #298): `PG-CRYPTO-002`는 같은 파일의 상수, `Buffer.from(CONST)`, `new TextEncoder().encode(CONST)`, 같은 파일의 상수 객체 속성(`cfg.secret`)을 거쳐 키를 따라갑니다. 다른 파일에서 가져온 설정 객체나 함수가 돌려준 값은 따라가지 않습니다. NestJS `JwtModule.register({ secret })`와 passport-jwt `secretOrKey`(`new Strategy(...)`, 그리고 `PassportStrategy(Strategy)`를 상속한 클래스의 `super(...)`)를 검사합니다. `JwtModule.registerAsync`와 `secretOrKeyProvider`는 읽지 않습니다. 문자열이 온전한 PEM 공개 키나 인증서 하나뿐이고(다른 내용이 없음), `jwt.verify`나 passport-jwt `secretOrKey`가 `algorithms`를 RS*, ES*, PS*, EdDSA로 고정해 검증만 할 때는 공개 정보라서 보고하지 않습니다. HS*를 허용하면(알고리즘 혼동) 이전처럼 보고하고, 알고리즘을 고정하지 않았거나 읽을 수 없으면 낮음(low)으로 보고합니다. PEM 개인 키, 개인 키 블록이나 다른 글자가 섞인 문자열, PEM을 담은 `Buffer`, jose의 `Uint8Array` 키는 이전처럼 보고합니다. Go에서 초기값이 빈 문자열인 패키지 변수(`var key = []byte("")`)를 파일 안 어디에서도 대입하지 않으면 이전처럼 보고합니다(high, 신뢰도 medium. 빈 키는 실제 약점이지만 같은 패키지의 다른 파일이 채울 수도 있고, PGARD는 그것을 볼 수 없습니다). 같은 파일이 다른 곳에서 리터럴만 대입하면(`init() { key = []byte("x") }`, 빈 값이든 아니든) 마찬가지로 높음(high)이고, 환경 변수 등 상수가 아닌 값을 대입하면 낮음(low, 초기값이 빈 경우) 또는 보고하지 않습니다. 빈 리터럴이나 상수를 키로 바로 쓰면 이전처럼 높음(high)입니다. 옵션 객체에서 같은 키가 중복되면 JavaScript처럼 나중 값이 적용됩니다. 별칭을 만들었거나 함수에 넘겼거나 파일 안 어디선가 값을 쓴 상수 객체의 `cfg.secret`은 믿지 않습니다. 식 중첩이 너무 깊어 분석기의 스택을 넘기는 JavaScript·TypeScript 파일(속성이나 피연산자 수만 개의 체인)은 가장 깊은 식을 잘라 내고 다시 분석해 나머지 발견 항목을 유지하며, 그 파일은 "may be partially analyzed" 안내에 포함됩니다(그래도 넘기면 이전처럼 "not analyzed"입니다). Go 오염 추적은 이제 함수 단위입니다. 변수는 그것을 선언한 함수와 그 안의 클로저에서만 오염된 것으로 보고, 패키지 변수는 어디서나 오염된 것으로 보며, 같은 파일의 호출이 요청 입력을 넘기면 그 매개변수가 오염됩니다. 같은 파일의 함수가 요청 입력(또는 이름 있는 반환값)을 돌려주면 그 함수를 부르는 식도 오염된 것으로 보며, 더 이상 새로 오염되는 것이 없을 때까지 반복합니다(끝나지 않으면 파일 전체를 이름 기준으로 되돌립니다). 요청 입력으로 만든 구조체(`s := Store{file: r.FormValue(...)}`, 또는 나중에 필드를 대입한 경우)는 그 값에 대해 호출한 메서드의 리시버를 오염시키며, 같은 파일에서 타입을 알 수 있으면 리시버 타입별로, 아니면 이름이 같은 모든 메서드에 적용합니다. 함수 리터럴과, 값으로 대입하거나 반환한 함수·메서드(`f := s.Read`)의 매개변수는 이전처럼 이름 기준으로 봅니다. 따라가지 않는 것: 다른 파일에 선언된 함수로 넘긴 값, 다른 함수의 인자로 넘겨져 거기서 호출되는 함수. `PG-SQL-003`/`PG-SQL-004`의 문자열 조립 여부(쿼리를 동적으로 만들었는지)는 여전히 파일 안에서 이름 기준으로 판단합니다.
+- JavaScript 휴리스틱 한계(#302): import 없이 브라우저 전역으로 쓴 `DOMPurify.sanitize`는 sanitizer로 믿지 않으므로 해당 발견 항목이 그대로 남습니다.
+  <details>
+  <summary>나머지 보기</summary>
+
+  어디에도 전달되지 않는 하드코딩 비밀 상수(`const JWT_SECRET = "..."`, Go의 `const signingKey`)는 소스 규칙이 아니라 비밀정보 규칙만 보고합니다. 알려진 라우터가 아닌 대상(예: 다른 모듈에서 가져온 라우터)에 등록된 라우트는 검사하지 못하므로 `source:heuristics`가 개수와 함께 부분 결과로 표시됩니다. `const { post } = app` 같은 구조 분해는 라우트로 인식하지 못합니다. CSRF 플러그인을 `fastify.register`로 등록했거나 csrf 옵션 없이 `lusca`를 쓰면, 실제로는 보호하지 않아도 보호 장치로 간주합니다. 프로젝트에 요청 제한 라이브러리가 있지만 어떤 라우트에 적용된 것이 보이지 않으면, 낮춰서 보고하는 `PG-BRUTE-001`은 프로젝트당 하나의 발견 항목이며 루트 `package.json`에 붙습니다(루트 매니페스트가 없으면 첫 라우트의 파일). 그래서 억제 설정은 규칙 ID와 경로로 맞춰지므로, `package.json`에 건 억제는 그 프로젝트에서 낮춰 보고한 보호 없는 라우트 발견 항목을 모두 숨기고, baseline을 쓰면 보호 없는 라우트가 새로 생겨도 개수만 늘어납니다.
+
+  </details>
+
+- JWT 키와 Go 오염 추적(#271, #298): `PG-CRYPTO-002`는 같은 파일의 상수, `Buffer.from(CONST)`, `new TextEncoder().encode(CONST)`, 같은 파일의 상수 객체 속성(`cfg.secret`)을 거쳐 키를 따라갑니다.
+  <details>
+  <summary>나머지 보기</summary>
+
+  다른 파일에서 가져온 설정 객체나 함수가 돌려준 값은 따라가지 않습니다. NestJS `JwtModule.register({ secret })`와 passport-jwt `secretOrKey`(`new Strategy(...)`, 그리고 `PassportStrategy(Strategy)`를 상속한 클래스의 `super(...)`)를 검사합니다. `JwtModule.registerAsync`와 `secretOrKeyProvider`는 읽지 않습니다. 문자열이 온전한 PEM 공개 키나 인증서 하나뿐이고(다른 내용이 없음), `jwt.verify`나 passport-jwt `secretOrKey`가 `algorithms`를 RS*, ES*, PS*, EdDSA로 고정해 검증만 할 때는 공개 정보라서 보고하지 않습니다. HS*를 허용하면(알고리즘 혼동) 이전처럼 보고하고, 알고리즘을 고정하지 않았거나 읽을 수 없으면 낮음(low)으로 보고합니다. PEM 개인 키, 개인 키 블록이나 다른 글자가 섞인 문자열, PEM을 담은 `Buffer`, jose의 `Uint8Array` 키는 이전처럼 보고합니다. Go에서 초기값이 빈 문자열인 패키지 변수(`var key = []byte("")`)를 파일 안 어디에서도 대입하지 않으면 이전처럼 보고합니다(high, 신뢰도 medium. 빈 키는 실제 약점이지만 같은 패키지의 다른 파일이 채울 수도 있고, PGARD는 그것을 볼 수 없습니다). 같은 파일이 다른 곳에서 리터럴만 대입하면(`init() { key = []byte("x") }`, 빈 값이든 아니든) 마찬가지로 높음(high)이고, 환경 변수 등 상수가 아닌 값을 대입하면 낮음(low, 초기값이 빈 경우) 또는 보고하지 않습니다. 빈 리터럴이나 상수를 키로 바로 쓰면 이전처럼 높음(high)입니다. 옵션 객체에서 같은 키가 중복되면 JavaScript처럼 나중 값이 적용됩니다. 별칭을 만들었거나 함수에 넘겼거나 파일 안 어디선가 값을 쓴 상수 객체의 `cfg.secret`은 믿지 않습니다. 식 중첩이 너무 깊어 분석기의 스택을 넘기는 JavaScript·TypeScript 파일(속성이나 피연산자 수만 개의 체인)은 가장 깊은 식을 잘라 내고 다시 분석해 나머지 발견 항목을 유지하며, 그 파일은 "may be partially analyzed" 안내에 포함됩니다(그래도 넘기면 이전처럼 "not analyzed"입니다). Go 오염 추적은 이제 함수 단위입니다. 변수는 그것을 선언한 함수와 그 안의 클로저에서만 오염된 것으로 보고, 패키지 변수는 어디서나 오염된 것으로 보며, 같은 파일의 호출이 요청 입력을 넘기면 그 매개변수가 오염됩니다. 같은 파일의 함수가 요청 입력(또는 이름 있는 반환값)을 돌려주면 그 함수를 부르는 식도 오염된 것으로 보며, 더 이상 새로 오염되는 것이 없을 때까지 반복합니다(끝나지 않으면 파일 전체를 이름 기준으로 되돌립니다). 요청 입력으로 만든 구조체(`s := Store{file: r.FormValue(...)}`, 또는 나중에 필드를 대입한 경우)는 그 값에 대해 호출한 메서드의 리시버를 오염시키며, 같은 파일에서 타입을 알 수 있으면 리시버 타입별로, 아니면 이름이 같은 모든 메서드에 적용합니다. 함수 리터럴과, 값으로 대입하거나 반환한 함수·메서드(`f := s.Read`)의 매개변수는 이전처럼 이름 기준으로 봅니다. 따라가지 않는 것: 다른 파일에 선언된 함수로 넘긴 값, 다른 함수의 인자로 넘겨져 거기서 호출되는 함수. `PG-SQL-003`/`PG-SQL-004`의 문자열 조립 여부(쿼리를 동적으로 만들었는지)는 여전히 파일 안에서 이름 기준으로 판단합니다.
+
+  </details>
+
 - 포트 탐지는 불완전하거나 사용할 수 없을 수 있습니다. 그럴 때는 포트를 직접 입력하세요.
 - 패널 화면의 Windows 터미널 동작(대체 화면, 키 입력, 크기 변경, Ctrl+C, 커서 복원)은 GitHub Actions 워크플로(`windows-tty-smoke`)가 실제 ConPTY에서 자동으로 확인합니다. 이 워크플로는 수동으로 실행하며, 스모크 파일을 바꾸는 pull request에서도 실행됩니다. 레거시 conhost(예전 콘솔 창)와 시각적 표시(글꼴, 색, 글리프)는 사용자가 확인하지 않았습니다. SIGTERM(종료 코드 143)은 ConPTY로 보낼 수 없어 macOS와 Linux에서만 확인합니다.
 
