@@ -338,6 +338,9 @@ authorization and continues the scan.
 
 ### Options
 
+<details>
+<summary>Show the options</summary>
+
 - `--port N` (`scan web` and `scan all` only): the local service port, an integer from 1 to 65535. You still have to confirm the service.
 - `--code-only` (`scan` and `scan code` only): skip authorization and run a code-only scan (no sign-in, no network, nothing stored). `pgard scan --code-only` is the same as `pgard scan code --code-only`. The other scopes always require authorization, so the flag is refused for them (exit 2). It replaces `--require-authorization`, which is gone: authorization first is now the default.
 - `--target-port N` (`dashboard` only): pre-selects the local service to check. You still confirm it in the browser. The dashboard itself runs on its own free port.
@@ -357,7 +360,12 @@ authorization and continues the scan.
 
 Unknown commands and options, invalid values and invalid combinations are rejected before any Git, GitHub or network activity. An unknown scan type such as `dependencies` exits with code 2 and names the valid ones: `code`, `history`, `web`, `all`.
 
+</details>
+
 ### Code-only scan (`--code-only`)
+
+<details>
+<summary>Show how the code-only scan works</summary>
 
 **Authorization first.** `pgard scan` and `pgard scan code` check authorization first, as before. When it fails (no approval, a check that could not run, no GitHub remote, not a Git repository) and both stdin and stdout are a terminal, PGARD asks:
 
@@ -373,10 +381,16 @@ N (the default, also Enter) exits 3 with the usual approval guidance. y runs a c
 - **What never runs.** No GitHub sign-in, no API call, no keychain read, no network connection. No Git history and no web checks. Nothing is stored: no result, no incremental state, no trend, no baseline.
 - **Any folder.** In a Git repository it scans from the repository's top folder, found by walking up to the nearest `.git` entry without running Git (never above your home folder), so a repository's own `core.worktree` setting cannot send the scan to another folder. In a folder without Git (a zip download, a new project) it scans the current folder. A folder that is too broad to be one project is refused (exit 2): the file-system root, a top-level folder (`/Users`, `/home`, `/Volumes`, `/etc`, `C:\Users`, ...), your home folder or a folder above it, checked by the given path and by its real path (symbolic links resolved, so macOS `/tmp` -> `/private/tmp` counts; case ignored on macOS and Windows), by alias spellings (macOS `/System/Volumes/Data/...`, Windows `\\?\C:\...` and `\\host\C$\...`), and by identity (device and inode against `/`, home and each of its parents). Anything under `/proc`, `/sys` or `/dev` is refused too. An empty `HOME` falls back to the account's home folder; if neither is known, the scan is refused. The same rule applies to a repository's top folder, so a dotfiles repository at your home folder is never scanned whole: the walk up stops at home, a project folder inside such a repository is scanned as its own folder, and home itself is refused. Run it inside a project with its own repository. A `.git` folder or a bare repository is refused too, because its `config` can hold credentials. A folder owned by another user, or one (or a parent below your home folder) writable by group or others, is refused as well. The web folder chooser refuses the same folders, by the same shared rules. A repository without a GitHub remote is scanned the same way. In the interactive menu the entry "Scan the current files (code only)" is the explicit code-only choice (no question), and the panel view's title starts with "! Code-only, not verified".
 - **Labelling.** The first line of the text result is `! Code-only scan: authorization not verified (current files only; no Git history, no web checks, not saved).` (repeated at the end of the terminal summary), followed by how to get an authorized scan. `--format json` and `--format sarif` carry `scanBasis` (`mode: "code_only"`, `authorization: "not_verified"`, `reason`: `not_checked` with `--code-only`, `no_approval`, `check_failed` or `no_github_remote` after y, `not_a_git_repository` outside Git; schema 1.7, see [docs/RESULT_SCHEMA.md](docs/RESULT_SCHEMA.md)); SARIF uses the category `pgard/code-only/`. Reports (`--report`) carry a "Not authorized: code-only scan" banner on every page.
+
+</details>
+
 - **Exit codes.** 0 when the code coverage completed (findings may exist), 4 when it is partial, 2 for a usage error. Never 3: no check runs, so nothing can block.
 - **Strict scopes.** `scan history`, `scan web` and `scan all` are unchanged: the gate runs first and a block exits with 3, with the line "`pgard scan code --code-only` checks the current files without approval." `pgard project verify` adds the same pointer when it is blocked, and `pgard doctor` shows it as an `[info]` row.
 
 ### Pre-commit check (`pgard precommit`)
+
+<details>
+<summary>Show the pre-commit details</summary>
 
 `pgard precommit` checks what is **staged for the next commit** for secrets and risky patterns, fast enough to run as a Git hook. `pgard precommit install` writes the hook; `pgard precommit uninstall` removes it; `pgard precommit snippet` prints the lines for the pre-commit framework or husky instead.
 
@@ -388,6 +402,9 @@ N (the default, also Enter) exits 3 with the usual approval guidance. y runs a c
 - **Never a silent pass.** When nothing, or not everything, was scanned (an error, a file over the size limit, too many changed files, an unresolved merge conflict; with `requireAuthorization` also not authorized or a timeout), the output says `NOT scanned` and why. `whenNotScanned` decides what happens; if unset it is the same as `mode`, so a blocking hook blocks (exit 3 when not authorized or the authorization check times out, only with `requireAuthorization`; 4 for the other cases). Set `"whenNotScanned": "warn"` explicitly to let such a commit through with a warning. An invalid `pgard.config.json` is ignored as a whole and means `block`.
 - **Speed and caps.** Reading and checking the staged changes has a cap of **5 s** (typically well under 1 s), with files up to 1 MiB, at most 500 changed files and 16 MiB of content in total. A file or time left over is listed, never skipped quietly. The summary line shows how long the check took. With `requireAuthorization`, the authorization check comes first and may take up to 15 s (`PGARD_PRECOMMIT_TIMEOUT_MS`, 1000 to 120000); the default code-only check has no such step.
 - **Install safety.** `install` writes only into this repository's own resolved hooks directory (`<git dir>/hooks`, shared by linked worktrees), after the same repository-layout check as a scan. It refuses when `core.hooksPath` is set to anything but the default hooks directory (outside the repository: refused as unsafe; inside it: PGARD does not write into a directory a hook manager owns, use `snippet`), and when the hooks directory is a symbolic link out of `.git`. It creates the hook exclusively with mode 0755, never overwrites a hook PGARD did not write unless you confirm in a terminal (the old one is kept as `pre-commit.pgard-backup`), and a terminal is needed only to replace a hook PGARD did not write; without one that case is refused (exit 2). With no hook, or a PGARD hook already there, it works without a terminal. `install` and `uninstall` exit 4 when they fail (a write or rename fails, no free backup name, the hook changed during the question), and 3 outside a Git repository (including one Git redirects with `core.worktree`). `uninstall` removes the hook only if it is exactly the script PGARD wrote; a changed file, another tool's hook or a symbolic link is left alone. The hook fails closed: without `pgard` on `PATH` it blocks the commit and says so. Skip it once with `git commit --no-verify`. PGARD reads only this repository's Git config, so a global `core.hooksPath` is not seen: check `git config --get core.hooksPath` if the hook does not run.
+
+</details>
+
 - **Merge commits.** Git runs `pre-commit` for ordinary commits and for merges you finish after resolving conflicts, but a **clean merge commit runs `pre-merge-commit` instead**, which `install` does not write. To check merge results too, put the same `pgard precommit` line in `.git/hooks/pre-merge-commit` (`pgard precommit snippet` prints it). A merge is compared with HEAD ("ours"), so everything the other branch brings counts as added: it can exceed the 500-changed-file limit (reported as not scanned, so block mode blocks; use `git commit --no-verify` once or `"whenNotScanned": "warn"`) and can report findings that came from that branch.
 
 ### Exit codes
@@ -727,6 +744,9 @@ PHP is covered for two rule categories only: **SQL injection** (`PG-SQL-007`) an
 
 ## Code-based analysis
 
+<details>
+<summary>Show the details</summary>
+
 PGARD does not ship a vulnerability database, and a scan never downloads or queries one. Findings are decided from the code itself (query statements, server code and configuration in the current files, secrets in the Git history, the responses of the local HTTP service you confirm) and, for npm and Go lockfiles, from a **version match against the OSV data you downloaded yourself** with `pgard advisories update`.
 
 **Dependencies in `pgard scan`.** Dependencies are part of the default `code` scope (so `pgard scan`, `scan code` and `scan all` include them; there is no extra flag). PGARD reads `package-lock.json` / `npm-shrinkwrap.json` (v1 to v3), `pnpm-lock.yaml`, `yarn.lock` (classic and berry) and `go.mod` / `go.sum` without running any package manager or build tool (files are only parsed, never executed; symbolic links are never followed; hard links are read once; there are limits on bytes (256 MiB), packages (500,000) and time (30 s), and `node_modules` / build directories are skipped), and compares each pinned version with the affected ranges of the local OSV advisories (npm: semver; Go: module versions). Rule `PG-DEP-001` reports a match; each finding names the package and version, the advisory id (GHSA, else GO, else another record id, and a CVE only when there is nothing else, because CVE aliases are backfilled by later updates; `pgard compare` and the baseline also pair findings of one package version by overlapping ids and aliases, so a changed primary id is not a fix plus a new finding; an advisory that a data update merged into another one of the same package version is not reported as "no longer reported") and its aliases, the affected range, the fixed versions newer than the one you have, and the severity. Severity is the CVSS v3 base score PGARD computes from the advisory's vector; if there is none, the advisory database's own label; if neither exists, it is shown as `medium` and labelled unknown (CVSS v4 vectors are kept but not scored). Withdrawn advisories are ignored, and records of one issue under several ids are shown once.
@@ -737,7 +757,12 @@ PGARD does not ship a vulnerability database, and a scan never downloads or quer
 
 A scan in which every selected area completed reports `completed` and exits with code 0. Exit code 4 means that part of the selected coverage really is missing, for example an unconfirmed web target or a history scan that hit its limits. A repository with an npm or Go lockfile and no downloaded OSV data therefore also exits with 4 (its `deps:*` area is `not_tested`; stale data is `partial`); run `pgard advisories update` once to fix it, and again when `pgard doctor` reports the data as stale.
 
+</details>
+
 ## Local web checks
+
+<details>
+<summary>Show the details</summary>
 
 `scan web`, `scan all` and the dashboard check a web service only after you confirm it:
 
@@ -757,7 +782,12 @@ The checks send only anonymous `GET`/`HEAD` requests to `127.0.0.1:<port>`. Redi
 
 A badly built application can still change state on a `GET` request. PGARD cannot guarantee that the checks have no side effects.
 
+</details>
+
 ## Git history checks
+
+<details>
+<summary>Show the details</summary>
 
 `scan history` reads the files tracked at `HEAD` and the changes of the most recent 1,000 commits (all reachable commits, not only the first-parent line), within a 60-second budget. Blobs over 1 MiB, blobs skipped after 64 MiB of content has been read, and running out of time make the area `partial` with a note. Binary files are not scanned for secrets; the note says how many. Secret values are compared in memory only and are never included in findings or reports.
 
@@ -779,7 +809,12 @@ Secrets are private keys, well-known token formats (AWS, GitHub, Slack, Stripe, 
 
 PGARD calls a secret or `.env` file "removed" only when it can show that the current files no longer hold it. Before that, it searches the current commit with `git grep -F` (the values are passed on stdin, never as arguments), which also covers files it did not read itself (too large, over the read budget, or binary). UTF-16 text files, which `git grep` cannot search, are decoded and searched in memory. When the current state cannot be established, for example because a file could not be read or the search did not finish, the finding says whether the value or file is still current **could not be checked**, instead of claiming it was removed.
 
+</details>
+
 ## Project configuration
+
+<details>
+<summary>Show the details</summary>
 
 A project can keep an optional `pgard.config.json` at the Git root. (Exception: `pgard precommit` reads the copy in the Git index, the version being committed; see [Pre-commit check](#pre-commit-check-pgard-precommit).) It sets exclusions and test directories and holds a suppression list. It is **never** a way to change what PGARD is allowed to do: authorization, hosts, ports, network targets and rule severities cannot be configured, and any key not listed below is rejected. The file is part of the scanned repository, so PGARD treats it as untrusted data: it is read read-only, never executed, never followed through a symbolic link, and limited to 64 KiB. Where the operating system has `O_NOFOLLOW` (macOS, Linux) a link swapped in while the file is being opened is refused by the open itself; on Windows, which has no such flag, the opened file must be the very file that was inspected (same device and file id), or the config is refused. Only the config at the Git root is read: a `pgard.config.json` in a subdirectory is ignored. PGARD reads the file in the working tree, even if it is untracked or edited, and does not consult `HEAD`.
 
@@ -818,11 +853,16 @@ The validator is strict: exact keys and types, length and count limits, and unkn
 
 **An invalid file never hides findings.** If `pgard.config.json` is not valid (unknown key, duplicate key, too large, a symbolic link, and so on), the scan still runs, as if there were no config at all: nothing is excluded, not even the valid parts. The `source:config` coverage area becomes `partial` with the first problems, the terminal shows a prominent line, and the exit code is 4. Fix the file, or delete it, to get `completed`.
 
+</details>
+
 ## Results and reports
 
 The terminal result shows a severity chart, the findings (confirmed, suspected or informational) with a `file:line` or URL, redacted evidence, guidance, and the coverage of each area.
 
 ### The terminal result screen
+
+<details>
+<summary>Show the terminal result screen</summary>
 
 In a terminal, `pgard scan` prints the findings first and the summary last, so the screen ends on the numbers and the next step instead of scrolling them away:
 
@@ -840,7 +880,12 @@ In a terminal, `pgard scan` prints the findings first and the summary last, so t
 
 The standards map uses four states and nothing else: `rules ran`, `rules partial`, `not run`, `no rules`. They say whether PGARD rules that map to the entry ran in this scan. None of them means "safe" or "covered", and nothing in the map is green.
 
+</details>
+
 ### The panel view
+
+<details>
+<summary>Show the panel view</summary>
 
 Any `pgard scan` in a terminal (and any scan started from the interactive menu) opens a read-only screen over the finished scan, after the compact text result (which stays on the main screen: Esc returns to it) and after the result was stored. Follow-up questions such as the report export are asked only after the view closes. It opens automatically after completed and partial scans (not after a failed one, which has little to show) unless `PGARD_PANELS=off` (`0`, `false` and `no` work too, in any case); an unknown value prints a one-line hint on stderr and keeps it on. `--panels` opens it even when `PGARD_PANELS=off`. Automation: it does not open by itself when `CI` is set to anything other than empty, `0` or `false`, when `GITHUB_ACTIONS`, `BUILDKITE`, `TF_BUILD` or `JENKINS_URL` is set, or with `TERM=dumb`, and not for `pgard baseline set --from-current`. `--panels` opens it anyway (except with `TERM=dumb`, which cannot draw a full-screen view; a stderr note says so), and so does an explicit `PGARD_PANELS=on`. **If you run `pgard scan` where a pseudo-terminal exists but nobody presses keys (`script`, `expect`, VS Code tasks, `docker run -it`, some CI wrappers), set `PGARD_PANELS=off`**, otherwise the view waits for a key. Ctrl+D and a closed terminal leave the view like Esc. It never opens without a terminal on stdin and stdout, and never with `--format json` or `sarif`. If the view itself fails, the terminal is restored, a one-line note goes to stderr and the scan keeps its own exit code. With `--panels` on a blocked scan nothing opens and a stderr note says why. It makes no network request and changes nothing. Five panels, switched with Tab, Shift+Tab or Left/Right:
 
@@ -854,7 +899,12 @@ Keys: Up/Down (or `k`/`j`) scroll or move the selection, PageUp/PageDown scroll 
 
 For tests and bug reports there is a non-interactive path: `PGARD_PANELS_ONCE=1 pgard scan --panels` prints the text result and then one plain frame (no screen-control codes, no key reads), sized by `COLUMNS` and `LINES` (80x24 by default). It is not part of the supported interface.
 
+</details>
+
 ### Standards coverage and rule statistics
+
+<details>
+<summary>Show standards coverage and statistics</summary>
 
 The result says which rules ran and which standards entries those rules map to. Both are in the JSON result (`ruleStats`, `standardsCoverage`, schema 1.1) and a compact summary closes the terminal result. This is an example from a small TypeScript project with one Java file (code and history scopes; the output is cut to the first 200 characters of each line here):
 
@@ -882,17 +932,29 @@ Standards coverage (OWASP Top 10 2025)
 
 The terminal summary has one line per OWASP category and counts for the CWE Top 25; use `--format json` for the per-entry detail and the rule statistics. Older stored results (schema 1.0) have neither field and are read as before; the terminal then shows no standards section. The reports and the dashboard show the map and the statistics too (see [Rule details, standards and statistics in reports and the dashboard](#rule-details-standards-and-statistics-in-reports-and-the-dashboard)). A launcher that injects a web scanner must also pass the web rule catalog (`webRules`), otherwise `runScan` refuses to run.
 
+</details>
+
 ### Rule details, standards and statistics in reports and the dashboard
 
 The HTML and PDF reports and the dashboard show the same information as the terminal and more:
 
-- **Per finding:** the standards the rule maps to (OWASP Top 10 2025, CWE, and SEI CERT Java where the rule maps to a CERT rule), each as a link to its official page, and the rule's vulnerable and safe code examples. A finding's Impact and Recommendation already are the rule's rationale and remediation in the chosen language; the rule's general text is added only when the finding carries its own different text, so the two never contradict each other. Examples are code blocks shown as text (escaped in HTML, plain text in React), in a collapsed `<details>` section in the HTML report and the dashboard. In the HTML report the examples and the rule's general text appear once per rule, on its first finding (which is the link target); later findings of the same rule carry a one-line link to it, so a scan with many findings of one rule stays small. In the PDF each finding says "see Appendix B". Links open in a new tab with `rel="noopener noreferrer"`; the reports have no scripts and the dashboard's CSP is unchanged. A CERT rule that is only linked through a CWE id is marked `(via CWE-89)`.
+- **Per finding:** the standards the rule maps to (OWASP Top 10 2025, CWE, and SEI CERT Java where the rule maps to a CERT rule), each as a link to its official page, and the rule's vulnerable and safe code examples.
+  <details>
+  <summary>Show the rest</summary>
+
+  A finding's Impact and Recommendation already are the rule's rationale and remediation in the chosen language; the rule's general text is added only when the finding carries its own different text, so the two never contradict each other. Examples are code blocks shown as text (escaped in HTML, plain text in React), in a collapsed `<details>` section in the HTML report and the dashboard. In the HTML report the examples and the rule's general text appear once per rule, on its first finding (which is the link target); later findings of the same rule carry a one-line link to it, so a scan with many findings of one rule stays small. In the PDF each finding says "see Appendix B". Links open in a new tab with `rel="noopener noreferrer"`; the reports have no scripts and the dashboard's CSP is unchanged. A CERT rule that is only linked through a CWE id is marked `(via CWE-89)`.
+
+  </details>
+
 - **Per scan:** the **Standards coverage** map (one row per OWASP Top 10 2025 category with its state, `breadth`, rules and reason, and the CWE Top 25 in a collapsed list) and the **Rule statistics** table (rule, area, targets examined, findings, status; collapsed in HTML). The map uses the same states and wording rules as the terminal: `Rules ran` means neither safe nor covered, and nothing is green. Suppression and baseline counts stay in the summary line and the notices above it.
 - **PDF layout.** A PDF cannot collapse, so the findings stay short: each finding lists its standards as clickable ids. The rule statistics, the CWE Top 25 list, the examples (once per rule, not once per finding) and the full standards URLs (so a printed copy keeps them) follow the findings in appendices A to C.
 - **Older results.** A result written by schema 1.0 has neither `ruleStats` nor `standardsCoverage`; the reports and the dashboard show a short note instead of the two sections and no error. Rule details need the rule catalog: the CLI and the dashboard always pass it, and a report rendered without `ruleTexts` shows the findings without them.
 - **Licensing.** Only ids, titles and links of the standards are shown, never their text. The report footer and the standards panel carry the attribution required by [NOTICE.md](NOTICE.md): OWASP Top 10:2025 under CC BY-SA 4.0, CWE under the MITRE CWE Terms of Use, and SEI CERT under CC BY 4.0 (not endorsed by Carnegie Mellon University or the SEI).
 
 ### SEI CERT Java mapping (Java and Kotlin)
+
+<details>
+<summary>Show the SEI CERT Java mapping</summary>
 
 Every rule that applies to Java or Kotlin either links **directly** to the SEI CERT Oracle Coding Standard for Java rule that is about the same weakness, or says explicitly that there is none. The ids and the rule-to-CWE table come from the bundled data (SEI `secure-coding-standards` commit `72e8a32`, retrieved 2026-10-26, CC BY 4.0); a rule that SEI lists only as a recommendation (for example MSC61-J) is not linked.
 
@@ -910,7 +972,12 @@ Every rule that applies to Java or Kotlin either links **directly** to the SEI C
 - **Where it shows.** `pgard rules list` (a CERT line under each Java or Kotlin rule, in English or Korean with `--lang`), the terminal result and the panel view, the JSON result (`references.cert`), SARIF (rule tags `CERT-Java-<id>`, rule help, `properties.pgard.certJava` on a result), the HTML and PDF reports and the dashboard, each in English and Korean.
 - **Not a compliance claim.** The links point to related rules of the CERT standard. PGARD checks only the weaknesses its own rules detect and does not check conformance to the CERT standard; "no direct CERT rule" means no rule of that standard is about the weakness, not that the code is fine. SEI states that its CWE table "has not been verified by SEI CERT".
 
+</details>
+
 ### Language of rule texts
+
+<details>
+<summary>Show how the rule language is chosen</summary>
 
 Rule titles, the impact text and the fix text can be shown in Korean or English. The language is chosen in this order: `--lang en|ko`, then the environment variable `PGARD_LANG` (`en` or `ko`), then the system locale (`LC_ALL`, `LC_MESSAGES`, `LANG`; the first one that is set decides, and a value starting with `ko` selects Korean; on Windows, where these are usually unset, the runtime locale is used), and otherwise English. Values are case-insensitive (`KO` works). An invalid `--lang`, `--report-lang` or `PGARD_LANG` value is a usage error (exit 2) for the commands that take a language option (`scan`, `rules list` and the menu). `doctor`, `login` and `logout` read `PGARD_LANG` and the system locale too (they have no `--lang` option), but an invalid `PGARD_LANG` does not stop them: they print one line on stderr and use the system language. `project verify`, `dashboard`, `advisories update`, `history clear` and `baseline` stay English.
 
@@ -920,6 +987,8 @@ Rule titles, the impact text and the fix text can be shown in Korean or English.
 - **JSON output** (`--format json`) and stored results are unchanged and always English.
 - **Finding-specific text:** some findings carry their own text instead of the rule's default (for example the recommendation of a committed dependency directory). That text is shown as it is, in English, and the rule default is never shown next to it. Dependency findings (`PG-DEP-001`) keep the rule's default text, translated; the package, versions, advisory ids and range are in the evidence, which is shown as it is.
 
+</details>
+
 ### Grouping and collapsing
 
 Findings are ordered by severity (critical, high, medium, low, info), then confirmed before suspected before informational, then by location. Findings with the same rule and cause form one group: the title shows the number of locations and the line names up to 3 of them (`src/db.ts:10, src/db.ts:30, src/orders.ts:7 and 2 more`), with the evidence when all members share it, otherwise the line `Evidence: varies by location`. The result carries no cause text (only a fingerprint that includes the line), so "same cause" means the same rule, title, severity, status, confidence, location kind and context.
@@ -927,6 +996,9 @@ Findings are ordered by severity (critical, high, medium, low, info), then confi
 When more than 5 lower-severity findings (the constant `COLLAPSE_THRESHOLD`; medium, low and info, critical and high ones do not count) come from test, fixture or vendored code, the CLI replaces the listing of them with a summary: the count, counts per context and per rule, and the severities, plus how to see everything. Exactly 5 are still listed. Critical and high findings, and findings in your own code, are never collapsed in this form, and the heading of a test or vendored section counts all its findings. (The compact terminal list instead shows up to 5 critical and high groups per test or vendored section, plus every `PG-SECRET-*` group, and counts the rest as `+N more`.) `--all-findings` lists everything, and so does the HTML report (`--report html --output-dir <dir>`). The headline names the critical and high findings in test code, for example `plus 8 in test or fixture code (1 critical, 2 high)`, and the status counts (`Findings (6): 1 confirmed, 5 suspected (needs review)`). Without a terminal or with `NO_COLOR` the output is the same text without colors.
 
 ### Suppressions
+
+<details>
+<summary>Show how suppressions work</summary>
 
 The `suppressions` list of `pgard.config.json` marks findings you have reviewed as false positives or accepted. A suppression changes **where a finding is listed, never whether it exists**. The config is part of the scanned repository, so it is untrusted: everything a suppression does is shown, and it cannot change authorization, the status or the exit code.
 
@@ -942,7 +1014,12 @@ The `suppressions` list of `pgard.config.json` marks findings you have reviewed 
 - **Comparison.** Suppressed findings take part in "Since the last scan" and in the baseline like any other finding (the identity does not look at suppression), so suppressing a finding never makes it read as "no longer reported".
 - **Environment files.** A suppression matches by rule and path, so a suppressed `PG-SECRET-001` for an environment file hides the whole file, including credential lines added to it later (they are folded into that one finding, see [Git history checks](#git-history-checks)). The finding's evidence counts them (`3 credential values inside, not shown`), and the suppressed listing shows that count, so a changed count is visible; narrow the suppression's `path` to what you reviewed and give it an `expires` date.
 
+</details>
+
 ### Baseline
+
+<details>
+<summary>Show how baselines work</summary>
 
 A baseline is a scan of this repository that you accept as the reference. Later scans group the findings that match it as `In baseline (N)` and highlight the new ones. A baseline never hides a finding: counts are always shown, and the status and exit code do not change.
 
@@ -964,7 +1041,12 @@ pgard baseline clear
 - **Opt out.** `pgard scan --no-store` and `PGARD_NO_STORE=1` neither read nor apply a baseline (every finding is listed as usual). With `PGARD_NO_STORE=1` the `baseline` commands refuse to run (exit 2). Dashboard scans never read the store, so the dashboard does not apply a baseline.
 - **`pgard history clear` also deletes the baseline** (`--all`, `--repo owner/name`; the message says how many). A baseline is stored scan data, and a leftover one would keep grouping findings after you asked for everything to go.
 
+</details>
+
 ### Suggested fixes
+
+<details>
+<summary>Show how suggested fixes work</summary>
 
 For two rules PGARD can show how a finding could be fixed as a code diff. **It never applies the diff and never writes to your files**; it is a suggestion to review, and PGARD has **not** checked that it compiles, that it keeps the behaviour of your code or that it fixes the whole problem (a Secure cookie, for example, is not sent over plain HTTP, which matters for local development). A person decides.
 
@@ -976,6 +1058,8 @@ For two rules PGARD can show how a finding could be fixed as a code diff. **It n
 - **When there is no diff.** A fixable rule gives `kind: "guidance"` with a `reason` when the flagged line is not exactly one of the rewrites above: a comment or second statement on the line, a variable instead of a literal options object, a spread, an option that is already set to something else, a seeded generator, a generator created on another line, a file that changed since the scan, a line over 400 characters.
 - **No secrets, bounded, deterministic.** A diff holds one removed and one added line, no context lines, so source text around the fix is never copied. Each fixer matches the whole flagged line against a strict pattern and builds the new line from the pieces it captured: identifiers, numbers, cookie option names and the few fixed option strings above. Nothing else on the line (a hex or byte-array key, a string, a comment) can reach a diff, and a line with anything else gets guidance. Both lines must also come out of PGARD's secret and path redaction unchanged, otherwise there is no diff. A diff is at most 2,000 characters, the same source gives the same diff, and PGARD reads the file read-only (never runs it). A file with line breaks other than `\n`/`\r\n` (such as U+2028) gets guidance, because line numbers cannot be trusted there.
 - **Not verified.** `Finding.fix.confidence` says how sure PGARD is that the rewrite keeps the meaning of the flagged code; it is not a safety claim. Review every diff, build and test before you commit it.
+
+</details>
 
 ### SARIF output
 
@@ -993,6 +1077,9 @@ pgard scan --format sarif > pgard.sarif && \
 
 (`&&` uploads only after exit code 0. The commit must already be pushed, HEAD must not be detached, and the token needs the `security_events` scope: `gh auth refresh -s security_events`. The file is passed with `-F sarif=@file` so a large report does not hit the argument-length limit. If you use `github/codeql-action/upload-sarif` instead, it logs one fingerprint-mismatch warning per result; that is expected.)
 
+<details>
+<summary>Show the SARIF details</summary>
+
 **Categories.** Each result carries `automationDetails.id` `pgard/<scopes>/` (for example `pgard/code+history/` for a default scan, `pgard/code/` for an authorized `scan code`). GitHub treats each id as its own category and closes alerts only when the same variant is uploaded again, so uploading `scan code` never closes the alerts of a default `scan`. A code-only result (JSON 1.7 `scanBasis.mode: "code_only"`) uses `pgard/code-only/` and carries a warning notification that authorization was not verified. A `category` passed to `github/codeql-action/upload-sarif` does not change it: the action fills the id only for runs that have none.
 
 How the result maps:
@@ -1005,7 +1092,12 @@ How the result maps:
 - **Areas that did not run.** Each `partial` or `not_tested` area is a `warning` in `runs[0].invocations[0].toolExecutionNotifications`. `executionSuccessful` is `false` whenever the scan is blocked or failed or any requested area is `partial` or `not_tested` (for example `scan web` without a confirmed target); those also get an `error` notification. GitHub is expected to reject a file with `executionSuccessful: false` (not documented by GitHub; the exit code remains the main safeguard). Areas you did not select are not listed. Other tools may show the notifications; GitHub does not.
 - **Redaction.** The text is redacted exactly like the JSON output; secret values never appear.
 
+</details>
+
 ### Stored results
+
+<details>
+<summary>Show what is stored</summary>
 
 `pgard scan` keeps the finished result so that later work can compare scans. This is new since the MVP, which kept nothing. Only CLI scans are stored for now: the dashboard still keeps its results in memory and discards them when it stops, and `project verify` is never stored.
 
@@ -1025,7 +1117,12 @@ How the result maps:
 - **Opt out and delete.** Pass `--no-store` or set `PGARD_NO_STORE=1` to store nothing (and to ignore a [baseline](#baseline)). `pgard history clear --all` deletes everything, baselines included, and the project picker's `web/` folder (`--repo owner/name` one repository). To delete by hand, delete the `repos` folder inside the store folder (`pgard/repos`), not the whole `pgard` folder, which other PGARD data may share.
 - **Advisory data is separate.** `pgard advisories update` stores public OSV vulnerability data under `advisories/osv/` in the same app-data folder (about 5 MB; not scan results, not touched by `pgard history clear`, not affected by `--no-store`). It is written only by that user-run command, which downloads from the OSV export host and uploads nothing. See [Privacy and network traffic](#privacy-and-network-traffic).
 
+</details>
+
 ### Incremental scans
+
+<details>
+<summary>Show how incremental scans work</summary>
 
 By default `pgard scan` builds on this repository's last stored scan, so a second scan of a large repository only looks at what changed. The result says which one happened (the `incremental` field of schema 1.2, and a line in the summary: **Incremental: re-scanned 3 files, reused 1997 (based on scan 1a2b3c4d)** or **Full scan: <reason>**). `pgard scan --full` scans everything again. Web checks are never incremental: they always run live.
 
@@ -1036,6 +1133,8 @@ By default `pgard scan` builds on this repository's last stored scan, so a secon
 - **Coverage stays honest.** Coverage notes say how many files or commits were reused from which scan. Reused findings keep what the stored scan knew; nothing is reused across a change that could make it stale.
 - **What is stored.** With each result PGARD keeps, in the same file, the SHA-256 of each analyzed source file, its redacted findings (the text the result already holds) and a few facts for the project-wide checks (imports, route lines). No source text, no secret value, no absolute path. The data is only used to skip work and is checked against the files on every scan; the result is stored without it (and the next scan is a full one) if it would make the file too large (8 MiB, roughly 18,000 source files) or fails the same checks as the result.
 - **Measured.** A repository with 2,000 TypeScript files and 301 commits, one file changed: about 0.36 s incremental against about 2.3 s for a full scan (see the pull request for the method).
+
+</details>
 
 ### Findings in test or fixture code
 
@@ -1092,6 +1191,9 @@ The dashboard is available in Korean and English. It follows the browser languag
 
 ### Choosing a project: pgard web
 
+<details>
+<summary>Show the details</summary>
+
 `pgard dashboard` stays fixed to the project of the current directory. `pgard web` starts a local page **without a project** and lets you choose a folder in the browser. Nothing is asked in the terminal. It works on macOS, Linux and Windows (on Windows the folder dialog is Windows PowerShell's own, and the folder rules below use Windows path checks instead of owner and write bits).
 
 **The simple screen** (what `pgard web` opens):
@@ -1109,6 +1211,8 @@ Coverage, standards, rules, export and the **full dashboard** (Git history, loca
 4. **Then the same five checks.** The existing authorization panel runs (repository, GitHub identity, owner approval, current access, contribution), exactly as in the CLI. A wrong folder can never lead straight to a scan: before every check and scan the server repeats the identity and ownership checks and the gate blocks unless the folder still holds the repository you confirmed. A private repository outside the App installation ends in the usual blocked `current_access` state with the install guidance. **Change project** is disabled while a scan or check runs; **Cancel check** stops a running check, including a wait for the GitHub sign-in.
 
 `pgard web` takes `--no-store` (also `PGARD_NO_STORE=1`: nothing is read from or written to the picker's files, so no recent list and no saved search folders; `pgard web scope add` and `remove` refuse while it is set) `--no-browser`, `--no-open` and `--print-url` (the page opens in your browser and the terminal masks its one-time link, as for [the dashboard](#dashboard)). The page listens on 127.0.0.1 only, and the same session secret, `Host`, `Origin` and cross-site checks and the strict content security policy apply to every route, including the folder dialog, the pasted path and the code-only scan; the browser receives only the findings, never file contents beyond their short redacted snippets, and `pgard dashboard` answers every `/api/picker/*` request with `409 fixed_project`. The design and its threat model are in [`docs/WEB_PROJECT_PICKER_DESIGN.md`](docs/WEB_PROJECT_PICKER_DESIGN.md).
+
+</details>
 
 ### How the dashboard protects itself
 
