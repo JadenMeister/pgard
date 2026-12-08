@@ -381,10 +381,10 @@ N(기본값, Enter도 같음)은 평소의 승인 안내와 함께 종료 코드
 - **실행하지 않는 것.** GitHub 로그인, API 호출, 키체인 읽기, 네트워크 연결이 없습니다. Git 기록과 웹 검사도 없습니다. 결과, 증분 상태, 추세, 기준선 등 아무것도 저장하지 않습니다.
 - **어떤 폴더든.** Git 저장소에서는 이전처럼 저장소 최상위 폴더부터 검사합니다. 최상위 폴더는 Git을 실행하지 않고 가장 가까운 `.git` 항목까지 올라가서(홈 폴더 위로는 올라가지 않음) 찾으므로, 저장소 자체의 `core.worktree` 설정이 검사를 다른 폴더로 보낼 수 없습니다. Git이 없는 폴더(zip 다운로드, 새 프로젝트)에서는 현재 폴더를 검사합니다. 한 프로젝트로 보기에 너무 넓은 폴더는 거부합니다(종료 코드 2): 파일 시스템 최상위 폴더, 최상위 바로 아래 폴더(`/Users`, `/home`, `/Volumes`, `/etc`, `C:\Users` 등), 홈 폴더 또는 그 위의 폴더입니다. 입력한 경로와 실제 경로를 모두 확인합니다(심볼릭 링크를 따라가므로 macOS의 `/tmp` -> `/private/tmp`도 해당하며, macOS와 Windows에서는 대소문자를 구분하지 않음). 별칭 경로(macOS `/System/Volumes/Data/...`, Windows `\\?\C:\...`, `\\host\C$\...`)와 동일성(장치·inode를 `/`, 홈 폴더, 그 상위 폴더와 비교)도 확인합니다. `/proc`, `/sys`, `/dev` 아래도 거부합니다. `HOME`이 비어 있으면 계정의 홈 폴더를 쓰고, 둘 다 알 수 없으면 검사를 거부합니다. 저장소의 최상위 폴더에도 같은 규칙을 적용하므로 홈 폴더에 있는 dotfiles 저장소는 통째로 검사하지 않습니다. 위로 올라가는 탐색은 홈 폴더에서 멈추고, 그런 저장소 안의 프로젝트 폴더는 그 폴더 자체로 검사하며, 홈 폴더 자체는 거부합니다. 자체 저장소가 있는 프로젝트 안에서 실행하세요. `.git` 폴더나 bare 저장소도 그 `config`에 자격 증명이 있을 수 있으므로 거부합니다. 다른 사용자 소유이거나 그룹·다른 사용자가 쓸 수 있는 폴더(홈 폴더 아래의 상위 폴더 포함)도 거부합니다. 웹 폴더 선택도 같은 공용 규칙으로 같은 폴더를 거부합니다. GitHub remote가 없는 저장소도 같은 방식으로 검사합니다. 대화형 메뉴의 항목 이름은 "현재 파일 검사(코드 전용)"이고, 패널 화면의 제목은 "! 코드 전용, 권한 미확인"으로 시작합니다.
 - **표시.** 텍스트 결과의 첫 줄은 `! 코드 전용 검사: 권한 미확인(현재 파일만 검사, Git 기록·웹 검사 없음, 저장하지 않음).`이며(터미널 요약 끝에도 다시 나옵니다), 이어서 권한 있는 검사를 받는 방법을 안내합니다. `--format json`과 `--format sarif`에는 `scanBasis`가 들어갑니다(`mode: "code_only"`, `authorization: "not_verified"`, `reason`: `--code-only`면 `not_checked`, y를 고른 뒤면 `no_approval`·`check_failed`·`no_github_remote`, Git 밖이면 `not_a_git_repository`. 스키마 1.7, [docs/RESULT_SCHEMA.ko.md](docs/RESULT_SCHEMA.ko.md) 참고). SARIF는 `pgard/code-only/` 카테고리를 씁니다. 보고서(`--report`)는 모든 페이지에 "권한 미확인: 코드 전용 검사" 배너를 넣습니다.
-- **종료 코드.** 코드 검사 범위가 완료되면 0(발견 항목이 있을 수 있음), partial이면 4, 사용법 오류는 2입니다. 3은 나오지 않습니다. 아무 확인도 하지 않으므로 막을 것이 없습니다.
-- **엄격한 범위.** `scan history`, `scan web`, `scan all`은 그대로입니다. 게이트가 먼저 실행되고 막히면 종료 코드 3이며, "`pgard scan code --code-only`는 승인 없이 현재 파일을 검사합니다." 안내가 붙습니다. `pgard project verify`도 막히면 같은 안내를 덧붙이고, `pgard doctor`는 이를 `[info]` 줄로 보여 줍니다.
 
 </details>
+- **종료 코드.** 코드 검사 범위가 완료되면 0(발견 항목이 있을 수 있음), partial이면 4, 사용법 오류는 2입니다. 3은 나오지 않습니다. 아무 확인도 하지 않으므로 막을 것이 없습니다.
+- **엄격한 범위.** `scan history`, `scan web`, `scan all`은 그대로입니다. 게이트가 먼저 실행되고 막히면 종료 코드 3이며, "`pgard scan code --code-only`는 승인 없이 현재 파일을 검사합니다." 안내가 붙습니다. `pgard project verify`도 막히면 같은 안내를 덧붙이고, `pgard doctor`는 이를 `[info]` 줄로 보여 줍니다.
 
 ### 커밋 전 검사(`pgard precommit`)
 
@@ -401,14 +401,11 @@ N(기본값, Enter도 같음)은 평소의 승인 안내와 함께 종료 코드
 - **조용히 통과하지 않습니다.** 아무것도, 또는 일부를 검사하지 못했을 때(오류, 크기 제한을 넘는 파일, 너무 많은 변경 파일, 해결되지 않은 병합 충돌. `requireAuthorization`이면 권한 없음과 시간 초과도) 출력에 `NOT scanned`(검사하지 못함)와 이유를 적습니다. 이때의 동작은 `whenNotScanned`가 정하며, 설정하지 않으면 `mode`와 같아서 차단하는 훅은 차단합니다(권한이 없거나 권한 확인이 시간 초과되면 종료 코드 3으로 `requireAuthorization`일 때만, 그 밖의 경우 4). 경고만 하고 통과시키려면 `"whenNotScanned": "warn"`을 직접 설정하세요. 올바르지 않은 `pgard.config.json`은 통째로 무시되고 `block`으로 동작합니다.
 - **속도와 제한.** 스테이징된 변경을 읽고 검사하는 데 **5초** 제한이 있습니다(보통 1초 미만). `requireAuthorization`이면 그 전에 권한 확인이 최대 15초(`PGARD_PRECOMMIT_TIMEOUT_MS`, 1000~120000) 걸릴 수 있고, 기본 코드 전용 검사에는 이 단계가 없습니다. 파일은 1 MiB까지, 변경 파일은 최대 500개, 내용은 합쳐서 16 MiB까지입니다. 남은 파일이나 시간 초과는 조용히 넘기지 않고 목록으로 보여 줍니다. 요약 줄에 걸린 시간이 나옵니다.
 - **설치 안전.** `install`은 스캔과 같은 저장소 구조 검사를 거친 뒤, 이 저장소 자신의 훅 디렉터리(`<git dir>/hooks`, 연결된 worktree가 공유)에만 씁니다. `core.hooksPath`가 기본 훅 디렉터리가 아닌 곳으로 설정되어 있으면 거부합니다(저장소 밖이면 안전하지 않아서, 안이면 훅 관리 도구가 소유한 디렉터리에는 쓰지 않으므로 `snippet`을 사용하세요). 훅 디렉터리가 `.git` 밖으로 향하는 심볼릭 링크일 때도 거부합니다. 훅은 모드 0755로 배타적으로 만들고, PGARD가 만들지 않은 훅은 터미널에서 확인해 주지 않으면 덮어쓰지 않으며(기존 훅은 `pre-commit.pgard-backup`으로 보관), 터미널이 필요한 경우는 이것뿐이며, 터미널 없이는 이 경우를 거부합니다(종료 코드 2). 훅이 없거나 PGARD가 만든 훅이 이미 있으면 터미널 없이도 설치됩니다. `install`과 `uninstall`은 실패하면(쓰기나 이름 바꾸기 실패, 빈 백업 이름 없음, 질문 중 훅이 바뀜) 종료 코드 4로, Git 저장소 밖(Git이 `core.worktree`로 작업 트리를 옮긴 저장소 포함)에서는 3으로 끝납니다. `uninstall`은 PGARD가 쓴 스크립트와 정확히 같은 훅만 지우고, 수정된 파일, 다른 도구의 훅, 심볼릭 링크는 그대로 둡니다. 훅은 안전하게 실패합니다. `PATH`에 `pgard`가 없으면 커밋을 막고 이유를 알립니다. 한 번만 건너뛰려면 `git commit --no-verify`를 쓰세요. PGARD는 이 저장소의 Git 설정만 읽으므로 전역 `core.hooksPath`는 보지 못합니다. 훅이 실행되지 않으면 `git config --get core.hooksPath`로 확인하세요.
-- **병합 커밋.** Git은 일반 커밋과 충돌을 해결해 마무리하는 병합에는 `pre-commit`을 실행하지만, **충돌 없는 병합 커밋은 대신 `pre-merge-commit`을 실행하며** `install`은 이 훅을 쓰지 않습니다. 병합 결과도 검사하려면 같은 `pgard precommit` 줄을 `.git/hooks/pre-merge-commit`에 넣으세요(`pgard precommit snippet`이 출력합니다). 병합은 HEAD("ours")와 비교하므로 다른 브랜치가 가져오는 모든 내용이 추가된 것으로 취급됩니다. 변경 파일 500개 제한을 넘을 수 있고(검사하지 못한 것으로 보고하므로 block 모드에서는 차단됩니다. 한 번만 `git commit --no-verify`를 쓰거나 `"whenNotScanned": "warn"`을 설정하세요) 그 브랜치에서 온 발견 항목이 보고될 수 있습니다.
 
 </details>
+- **병합 커밋.** Git은 일반 커밋과 충돌을 해결해 마무리하는 병합에는 `pre-commit`을 실행하지만, **충돌 없는 병합 커밋은 대신 `pre-merge-commit`을 실행하며** `install`은 이 훅을 쓰지 않습니다. 병합 결과도 검사하려면 같은 `pgard precommit` 줄을 `.git/hooks/pre-merge-commit`에 넣으세요(`pgard precommit snippet`이 출력합니다). 병합은 HEAD("ours")와 비교하므로 다른 브랜치가 가져오는 모든 내용이 추가된 것으로 취급됩니다. 변경 파일 500개 제한을 넘을 수 있고(검사하지 못한 것으로 보고하므로 block 모드에서는 차단됩니다. 한 번만 `git commit --no-verify`를 쓰거나 `"whenNotScanned": "warn"`을 설정하세요) 그 브랜치에서 온 발견 항목이 보고될 수 있습니다.
 
 ### 종료 코드
-
-<details>
-<summary>종료 코드 보기</summary>
 
 | 코드 | 의미                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -431,8 +428,6 @@ N(기본값, Enter도 같음)은 평소의 승인 안내와 함께 종료 코드
 | 4    | 사용할 수 있는 OS 키체인이 없거나 저장에 실패. 아무것도 저장하지 않음.                                                             | 사용할 수 있는 OS 키체인이 없음. 아무것도 지우지 않음.                        |
 | 5    | 내부 오류.                                                                                                                         | 내부 오류.                                                                    |
 | 130  | 취소.                                                                                                                              |                                                                               |
-
-</details>
 
 ### 대화형 키
 
@@ -1054,9 +1049,6 @@ pgard baseline clear
 
 ### SARIF 출력
 
-<details>
-<summary>SARIF 상세 보기</summary>
-
 `pgard scan --format sarif > pgard.sarif`는 가려진 결과를 [SARIF 2.1.0](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html) 형식으로 stdout에 출력합니다(진행 상황과 안내는 stderr, 종료 코드는 그대로). 파일로 저장하려면 stdout을 리다이렉트하세요. SARIF용 출력 파일 옵션은 없으며 `--report`/`--output-dir`는 여전히 HTML과 PDF 보고서만 씁니다. **PGARD는 아무것도 업로드하지 않습니다.** 파일을 GitHub이나 IDE로 보내는 것은 사용자의 몫입니다.
 
 **업로드하면 안 되는 경우.** GitHub 코드 스캐닝은 PGARD의 `toolExecutionNotifications`를 표시하지 않으며, 업로드에 없는 기존 알림을 닫습니다. 완전히 실행되지 않은 스캔의 SARIF를 올리면 검사된 적 없는 영역의 알림이 닫힙니다. 종료 코드가 `0`일 때만 업로드하세요. 종료 코드 `3`(blocked), `4`(partial), `5`(failed)이면 업로드하지 마세요. 이때 PGARD는 stderr에 "Do not upload this SARIF"도 출력합니다. 이런 파일은 `executionSuccessful: false`이기도 하며, GitHub가 이를 실패한 실행으로 거부할 것으로 예상되지만 GitHub 문서에는 없으므로 종료 코드가 주된 안전장치입니다. PGARD가 분석하지 않는 ORM이나 쿼리 빌더(TypeORM, Sequelize, Knex, Drizzle, MikroORM, Objection, Kysely, Go의 ent, Bun, XORM, SQLBoiler, go-pg)를 import하는 프로젝트는 항상 partial 결과(종료 코드 4)를 받으므로, 그 SARIF는 설계상 업로드할 수 없습니다. 권한 있는 검사의 CI 워크플로 예시는 없습니다. 권한 확인에 필요한 GitHub 로그인이 현재 CI 러너에는 없어서, 터미널이 없는 러너에서는 로그인을 기다리지 않고 곧바로 종료 코드 3과 blocked 상태의 빈 SARIF가 만들어지기 때문입니다. `pgard scan --code-only --format sarif`는 로그인이 필요 없어 CI에서도 동작하며, 그 결과는 별도의 `pgard/code-only/` 카테고리에 남고 권한을 확인하지 않았다고 표시됩니다. 로컬 흐름 예시:
@@ -1070,6 +1062,9 @@ pgard scan --format sarif > pgard.sarif && \
 ```
 
 (`&&` 덕분에 종료 코드 0일 때만 업로드합니다. 커밋이 이미 push되어 있어야 하고, HEAD가 detached 상태이면 안 되며, 토큰에 `security_events` 권한이 필요합니다(`gh auth refresh -s security_events`). 큰 보고서가 인수 길이 제한에 걸리지 않도록 `-F sarif=@file`로 파일을 넘깁니다. 대신 `github/codeql-action/upload-sarif`를 쓰면 결과마다 지문 불일치 경고가 한 번씩 로그에 남지만 정상입니다.)
+
+<details>
+<summary>SARIF 상세 보기</summary>
 
 **카테고리.** 각 실행에는 `automationDetails.id` `pgard/<범위>/`가 들어 있습니다(기본 스캔은 `pgard/code+history/`, 권한 있는 `scan code`는 `pgard/code/`). GitHub는 id마다 별도 카테고리로 취급하고 같은 종류의 스캔을 다시 업로드할 때만 알림을 닫으므로, `scan code`를 올려도 기본 `scan`의 알림은 닫히지 않습니다. 코드 전용 결과(JSON 1.7 `scanBasis.mode: "code_only"`)는 `pgard/code-only/`를 쓰며, 권한을 확인하지 않았다는 경고 알림이 들어 있습니다. `github/codeql-action/upload-sarif`에 넘긴 `category`는 이를 바꾸지 않습니다. 이 액션은 id가 없는 실행에만 값을 채웁니다.
 
