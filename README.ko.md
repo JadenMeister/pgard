@@ -383,6 +383,7 @@ N(기본값, Enter도 같음)은 평소의 승인 안내와 함께 종료 코드
 - **표시.** 텍스트 결과의 첫 줄은 `! 코드 전용 검사: 권한 미확인(현재 파일만 검사, Git 기록·웹 검사 없음, 저장하지 않음).`이며(터미널 요약 끝에도 다시 나옵니다), 이어서 권한 있는 검사를 받는 방법을 안내합니다. `--format json`과 `--format sarif`에는 `scanBasis`가 들어갑니다(`mode: "code_only"`, `authorization: "not_verified"`, `reason`: `--code-only`면 `not_checked`, y를 고른 뒤면 `no_approval`·`check_failed`·`no_github_remote`, Git 밖이면 `not_a_git_repository`. 스키마 1.7, [docs/RESULT_SCHEMA.ko.md](docs/RESULT_SCHEMA.ko.md) 참고). SARIF는 `pgard/code-only/` 카테고리를 씁니다. 보고서(`--report`)는 모든 페이지에 "권한 미확인: 코드 전용 검사" 배너를 넣습니다.
 
 </details>
+
 - **종료 코드.** 코드 검사 범위가 완료되면 0(발견 항목이 있을 수 있음), partial이면 4, 사용법 오류는 2입니다. 3은 나오지 않습니다. 아무 확인도 하지 않으므로 막을 것이 없습니다.
 - **엄격한 범위.** `scan history`, `scan web`, `scan all`은 그대로입니다. 게이트가 먼저 실행되고 막히면 종료 코드 3이며, "`pgard scan code --code-only`는 승인 없이 현재 파일을 검사합니다." 안내가 붙습니다. `pgard project verify`도 막히면 같은 안내를 덧붙이고, `pgard doctor`는 이를 `[info]` 줄로 보여 줍니다.
 
@@ -403,6 +404,7 @@ N(기본값, Enter도 같음)은 평소의 승인 안내와 함께 종료 코드
 - **설치 안전.** `install`은 스캔과 같은 저장소 구조 검사를 거친 뒤, 이 저장소 자신의 훅 디렉터리(`<git dir>/hooks`, 연결된 worktree가 공유)에만 씁니다. `core.hooksPath`가 기본 훅 디렉터리가 아닌 곳으로 설정되어 있으면 거부합니다(저장소 밖이면 안전하지 않아서, 안이면 훅 관리 도구가 소유한 디렉터리에는 쓰지 않으므로 `snippet`을 사용하세요). 훅 디렉터리가 `.git` 밖으로 향하는 심볼릭 링크일 때도 거부합니다. 훅은 모드 0755로 배타적으로 만들고, PGARD가 만들지 않은 훅은 터미널에서 확인해 주지 않으면 덮어쓰지 않으며(기존 훅은 `pre-commit.pgard-backup`으로 보관), 터미널이 필요한 경우는 이것뿐이며, 터미널 없이는 이 경우를 거부합니다(종료 코드 2). 훅이 없거나 PGARD가 만든 훅이 이미 있으면 터미널 없이도 설치됩니다. `install`과 `uninstall`은 실패하면(쓰기나 이름 바꾸기 실패, 빈 백업 이름 없음, 질문 중 훅이 바뀜) 종료 코드 4로, Git 저장소 밖(Git이 `core.worktree`로 작업 트리를 옮긴 저장소 포함)에서는 3으로 끝납니다. `uninstall`은 PGARD가 쓴 스크립트와 정확히 같은 훅만 지우고, 수정된 파일, 다른 도구의 훅, 심볼릭 링크는 그대로 둡니다. 훅은 안전하게 실패합니다. `PATH`에 `pgard`가 없으면 커밋을 막고 이유를 알립니다. 한 번만 건너뛰려면 `git commit --no-verify`를 쓰세요. PGARD는 이 저장소의 Git 설정만 읽으므로 전역 `core.hooksPath`는 보지 못합니다. 훅이 실행되지 않으면 `git config --get core.hooksPath`로 확인하세요.
 
 </details>
+
 - **병합 커밋.** Git은 일반 커밋과 충돌을 해결해 마무리하는 병합에는 `pre-commit`을 실행하지만, **충돌 없는 병합 커밋은 대신 `pre-merge-commit`을 실행하며** `install`은 이 훅을 쓰지 않습니다. 병합 결과도 검사하려면 같은 `pgard precommit` 줄을 `.git/hooks/pre-merge-commit`에 넣으세요(`pgard precommit snippet`이 출력합니다). 병합은 HEAD("ours")와 비교하므로 다른 브랜치가 가져오는 모든 내용이 추가된 것으로 취급됩니다. 변경 파일 500개 제한을 넘을 수 있고(검사하지 못한 것으로 보고하므로 block 모드에서는 차단됩니다. 한 번만 `git commit --no-verify`를 쓰거나 `"whenNotScanned": "warn"`을 설정하세요) 그 브랜치에서 온 발견 항목이 보고될 수 있습니다.
 
 ### 종료 코드
