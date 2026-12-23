@@ -15,7 +15,7 @@
     "dist"
   ],
   "dependencies": {
-    "@napi-rs/keyring": "2.1.2",
+    "@napi-rs/keyring": "2.1.3",
     "@pgard/findings": "0.1.0"
   }
 }
